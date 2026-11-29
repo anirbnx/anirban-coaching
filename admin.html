@@ -38,7 +38,7 @@ label input{width:auto;margin:0}
 <div id="panel" hidden>
  <div class="top"><h1>Manage courses</h1><button class="sm" id="out">Log out</button></div>
  <div class="box"><h2>Payment requests</h2><div id="pays"><p>No pending payments.</p></div></div>
- <div class="box"><h2>UPI ID for payments</h2><input id="upi" placeholder="anirbanryz@upi"><button class="btn" id="upisave">Save UPI ID</button></div>
+ <div class="box"><h2>UPI ID for payments</h2><input id="upi" placeholder="yourname@upi"><button class="btn" id="upisave">Save UPI ID</button></div>
  <div class="box">
   <h2 id="ft">Add a course</h2>
   <input id="t" placeholder="Course title">
@@ -50,7 +50,9 @@ label input{width:auto;margin:0}
   <button class="sm" id="cancel" hidden style="margin:10px 0 0">Cancel edit</button>
  </div>
  <div class="box"><h2>All courses</h2><div id="list"></div></div>
- <div class="box" id="lbox" hidden><div class="top"><h2 id="lt">Lessons</h2><button class="sm" id="lclose">Close</button></div><input id="lc" list="chs" placeholder="Chapter name (e.g. Chapter 1: Number System)"><datalist id="chs"></datalist><input id="lti" placeholder="Lesson title"><select id="lty"><option value="video">Video (YouTube link)</option><option value="pdf">PDF or notes link</option></select><input id="lu" placeholder="Link"><input id="lo" type="number" placeholder="Order (1, 2, 3…)"><label><input type="checkbox" id="lf"> Free preview for everyone</label><button class="btn" id="lsave">Add lesson</button><div id="ll"></div></div>
+ <div class="box"><h2>Mock tests &amp; PDF notes</h2><select id="ik"><option value="note">PDF note</option><option value="test">Mock test</option></select><input id="it" placeholder="Title"><input id="ip" type="number" min="0" placeholder="Price in ₹ (0 = free)"><input id="iu" placeholder="PDF link (Google Drive, Anyone with the link)"><input id="idu" type="number" placeholder="Time in minutes (e.g. 30)" hidden><textarea id="iq" rows="8" placeholder="Q: What is 2+2?&#10;A) 3&#10;B) 4&#10;Ans: B&#10;&#10;Q: Next question..." hidden></textarea><button class="btn" id="isave">Save</button><div id="il"></div></div>
+ <div class="box" id="lbox" hidden><div class="top"><h2 id="lt">Lessons</h2><button class="sm" id="lclose">Close</button></div><input id="lc" list="chs" placeholder="Chapter name (e.g. Chapter 1: Number System)"><datalist id="chs"></datalist><input id="lti" placeholder="Lesson title"><select id="lty"><option value="video">Video (YouTube link)</option><option value="pdf">PDF or notes link</option><option value="live">Live class (YouTube live link)</option></select><input id="lu" placeholder="Link"><input id="ld" type="datetime-local" hidden><input id="lo" type="number" placeholder="Order (1, 2, 3…)"><label><input type="checkbox" id="lf"> Free preview for everyone</label><button class="btn" id="lsave">Add lesson</button><div id="ll"></div></div>
+ <div class="box" id="tbox" hidden><div class="top"><h2 id="tt">Mock tests</h2><button class="sm" id="tclose">Close</button></div><input id="tti" placeholder="Test title"><input id="tdu" type="number" placeholder="Time in minutes (e.g. 30)"><textarea id="tq" rows="10" placeholder="Q: What is 2+2?&#10;A) 3&#10;B) 4&#10;C) 5&#10;D) 6&#10;Ans: B&#10;&#10;Q: Next question..."></textarea><label><input type="checkbox" id="tf"> Free preview for everyone</label><button class="btn" id="tsave">Add test</button><div id="tl"></div></div>
 </div>
 </div>
 <script type="module">
@@ -75,8 +77,38 @@ $('list').onclick=async e=>{
  if(b.dataset.a==='del'){if(confirm('Delete "'+c.title+'"? This cannot be undone.'))await deleteDoc(doc(db,'courses',id))}
  if(b.dataset.a==='tog')await updateDoc(doc(db,'courses',id),{isPublished:!c.isPublished});
  if(b.dataset.a==='les')openLessons(id);
+ if(b.dataset.a==='tst')openTests(id);
  if(b.dataset.a==='edit'){editId=id;$('t').value=c.title;$('d').value=c.description||'';$('pr').value=c.price||0;$('th').value=c.thumbnail||'';$('pub').checked=!!c.isPublished;$('ft').textContent='Edit course';$('save').textContent='Update course';$('cancel').hidden=false;scrollTo({top:0,behavior:'smooth'})}
 };
+let iun=null;
+$('ik').onchange=()=>{const t=$('ik').value==='test';$('iu').hidden=t;$('idu').hidden=!t;$('iq').hidden=!t};
+$('isave').onclick=async()=>{
+ const t=$('it').value.trim();if(!t)return alert('Enter a title.');
+ const test=$('ik').value==='test',r=doc(collection(db,'items')),meta={kind:$('ik').value,title:t,price:Number($('ip').value)||0,isPublished:true,createdAt:serverTimestamp()};let content;
+ if(test){const qs=parseQ($('iq').value);const bad=qs.findIndex(q=>!q.q||q.options.length<2||q.options.some(o=>!o)||q.answer<0||q.answer>=q.options.length);
+  if(!$('iq').value.trim()||bad>=0)return alert('Question '+(bad+1)+' has a problem. Each question needs 2 or more options and an Ans line.');
+  content={questions:qs};meta.count=qs.length;meta.duration=Number($('idu').value)||30}
+ else{if(!$('iu').value.trim())return alert('Enter the PDF link.');content={url:$('iu').value.trim()}}
+ await setDoc(doc(db,'items',r.id,'content','main'),content);await setDoc(r,meta);
+ ['it','ip','iu','idu','iq'].forEach(i=>$(i).value='')};
+$('il').onclick=async e=>{const b=e.target.closest('[data-iid]');if(b&&confirm('Delete this item?')){await deleteDoc(doc(db,'items',b.dataset.iid,'content','main'));await deleteDoc(doc(db,'items',b.dataset.iid))}};
+let tid=null,tun=null;
+$('lty').onchange=()=>{$('ld').hidden=$('lty').value!=='live'};
+function openTests(id){tid=id;$('tt').textContent='Mock tests: '+courses[id].title;$('tbox').hidden=false;$('tbox').scrollIntoView({behavior:'smooth'});if(tun)tun();
+ tun=onSnapshot(collection(db,'courses',id,'tests'),s=>{$('tl').innerHTML=s.docs.length?s.docs.map(d=>{const t=d.data();return `<div class="row"><div><b>${esc(t.title)}</b><small>${t.questions.length} questions · ${t.duration} min${t.isFree?' · Free preview':''}</small></div><button class="sm del" data-tid="${d.id}">Delete</button></div>`}).join(''):'<p>No tests yet.</p>'})}
+function parseQ(txt){return txt.trim().split(/\n\s*\n/).map(b=>{const L=b.trim().split('\n').map(x=>x.trim()).filter(Boolean);
+ const q=(L[0]||'').replace(/^Q[:.)]?\s*/i,'');const opts=[];let ans=-1;
+ L.slice(1).forEach(x=>{const m=x.match(/^([A-D])[).:]\s*(.+)$/i);if(m)opts[m[1].toUpperCase().charCodeAt(0)-65]=m[2];const a=x.match(/^Ans(?:wer)?[:.]?\s*([A-D])/i);if(a)ans=a[1].toUpperCase().charCodeAt(0)-65});
+ return {q,options:Array.from(opts),answer:ans}})}
+$('tclose').onclick=()=>{$('tbox').hidden=true;if(tun){tun();tun=null}};
+$('tsave').onclick=async()=>{
+ if(!$('tti').value.trim())return alert('Enter the test title.');
+ const qs=parseQ($('tq').value);
+ const bad=qs.findIndex(q=>!q.q||q.options.length<2||q.options.some(o=>!o)||q.answer<0||q.answer>=q.options.length);
+ if(!$('tq').value.trim()||bad>=0)return alert('Question '+(bad+1)+' has a problem. Each question needs 2 or more options (A, B, C, D) and an Ans line.');
+ await addDoc(collection(db,'courses',tid,'tests'),{title:$('tti').value.trim(),duration:Number($('tdu').value)||30,questions:qs,isFree:$('tf').checked,order:Date.now()});
+ $('tti').value='';$('tq').value='';$('tf').checked=false};
+$('tl').onclick=async e=>{const b=e.target.closest('[data-tid]');if(b&&confirm('Delete this test?'))await deleteDoc(doc(db,'courses',tid,'tests',b.dataset.tid))};
 let lid=null,lun=null,pays={},punsub=null;
 $('upisave').onclick=async()=>{const v=$('upi').value.trim();if(!v.includes('@'))return alert('Enter a valid UPI ID like name@upi.');await setDoc(doc(db,'settings','payment'),{upiId:v});alert('UPI ID saved.')};
 $('pays').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=pays[b.dataset.p];
@@ -85,10 +117,10 @@ $('pays').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;co
 function openLessons(id){lid=id;$('lt').textContent='Lessons: '+courses[id].title;$('lbox').hidden=false;$('lbox').scrollIntoView({behavior:'smooth'});if(lun)lun();
  lun=onSnapshot(collection(db,'courses',id,'lessons'),s=>{const a=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(x.order||0)-(y.order||0));
   $('chs').innerHTML=[...new Set(a.map(l=>l.chapter).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
-  $('ll').innerHTML=a.length?a.map(l=>`<div class="row"><div><b>${esc(l.title)}</b><small>${l.chapter?esc(l.chapter)+' · ':''}${l.type==='pdf'?'PDF':'Video'} · #${l.order||0}${l.isFree?' · Free preview':''}</small></div><button class="sm del" data-lid="${l.id}">Delete</button></div>`).join(''):'<p>No lessons yet.</p>'})}
+  $('ll').innerHTML=a.length?a.map(l=>`<div class="row"><div><b>${esc(l.title)}</b><small>${l.chapter?esc(l.chapter)+' · ':''}${l.type==='pdf'?'PDF':l.type==='live'?'Live':'Video'} · #${l.order||0}${l.isFree?' · Free preview':''}</small></div><button class="sm del" data-lid="${l.id}">Delete</button></div>`).join(''):'<p>No lessons yet.</p>'})}
 $('lclose').onclick=()=>{$('lbox').hidden=true;if(lun){lun();lun=null}};
 $('lsave').onclick=async()=>{if(!$('lti').value.trim()||!$('lu').value.trim())return alert('Enter the lesson title and link.');
- await addDoc(collection(db,'courses',lid,'lessons'),{chapter:$('lc').value.trim(),title:$('lti').value.trim(),type:$('lty').value,url:$('lu').value.trim(),order:Number($('lo').value)||0,isFree:$('lf').checked});
+ await addDoc(collection(db,'courses',lid,'lessons'),{startsAt:$('lty').value==='live'?$('ld').value:'',chapter:$('lc').value.trim(),title:$('lti').value.trim(),type:$('lty').value,url:$('lu').value.trim(),order:Number($('lo').value)||0,isFree:$('lf').checked});
  $('lti').value='';$('lu').value='';$('lo').value=(Number($('lo').value)||0)+1;$('lf').checked=false};
 $('ll').onclick=async e=>{const b=e.target.closest('[data-lid]');if(b&&confirm('Delete this lesson?'))await deleteDoc(doc(db,'courses',lid,'lessons',b.dataset.lid))};
 onAuthStateChanged(auth,async u=>{
@@ -97,13 +129,14 @@ onAuthStateChanged(auth,async u=>{
  const s=await getDoc(doc(db,'users',u.uid));
  if(!s.exists()||s.data().role!=='admin'){await signOut(auth);$('m').textContent='This account is not an admin.';return}
  $('login').hidden=true;$('panel').hidden=false;
+ if(iun)iun();iun=onSnapshot(collection(db,'items'),s=>{$('il').innerHTML=s.docs.length?s.docs.map(d=>{const t=d.data();return `<div class="row"><div><b>${esc(t.title)}</b><small>${t.kind==='test'?'Mock test':'PDF note'} · ${t.price>0?'₹'+t.price:'Free'}</small></div><button class="sm del" data-iid="${d.id}">Delete</button></div>`}).join(''):'<p>No items yet.</p>'});
  getDoc(doc(db,'settings','payment')).then(s=>{if(s.exists())$('upi').value=s.data().upiId||''}).catch(()=>{});
  if(punsub)punsub();punsub=onSnapshot(collection(db,'payments'),s=>{pays={};s.docs.forEach(d=>pays[d.id]=d.data());const a=s.docs.filter(d=>d.data().status==='pending');
   $('pays').innerHTML=a.length?a.map(d=>{const p=d.data();return `<div class="row"><div><b>${esc(p.courseTitle)} · ₹${p.amount}</b><small>${esc(p.email)} · UTR ${esc(p.utr)}</small></div><div><button class="sm" data-a="ok" data-p="${d.id}">Approve</button><button class="sm del" data-a="no" data-p="${d.id}">Reject</button></div></div>`}).join(''):'<p>No pending payments.</p>'});
  unsub=onSnapshot(collection(db,'courses'),snap=>{
   courses={};snap.docs.forEach(d=>courses[d.id]=d.data());
   $('list').innerHTML=snap.empty?'<p>No courses yet.</p>':snap.docs.map((d,i)=>{const c=d.data();
-   return `<div class="row" style="animation-delay:${i*60}ms"><div><b>${esc(c.title)}</b><small>${c.price>0?'₹'+c.price:'Free'} · ${c.isPublished?'Visible':'Hidden'}</small></div><div><button class="sm" data-a="tog" data-id="${d.id}">${c.isPublished?'Hide':'Show'}</button><button class="sm" data-a="les" data-id="${d.id}">Lessons</button><button class="sm" data-a="edit" data-id="${d.id}">Edit</button><button class="sm del" data-a="del" data-id="${d.id}">Delete</button></div></div>`}).join('');
+   return `<div class="row" style="animation-delay:${i*60}ms"><div><b>${esc(c.title)}</b><small>${c.price>0?'₹'+c.price:'Free'} · ${c.isPublished?'Visible':'Hidden'}</small></div><div><button class="sm" data-a="tog" data-id="${d.id}">${c.isPublished?'Hide':'Show'}</button><button class="sm" data-a="les" data-id="${d.id}">Lessons</button><button class="sm" data-a="tst" data-id="${d.id}">Tests</button><button class="sm" data-a="edit" data-id="${d.id}">Edit</button><button class="sm del" data-a="del" data-id="${d.id}">Delete</button></div></div>`}).join('');
  });
 });
 </script></body></html>

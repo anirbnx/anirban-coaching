@@ -27,7 +27,7 @@ button:active{transform:scale(.94)}
 .auth h2{margin:10px 0 18px;font-size:24px}
 input{width:100%;padding:13px 14px;margin-bottom:10px;border-radius:12px;border:2px solid #c9cfe0;background:transparent;color:var(--tx);font:inherit;transition:border-color .2s}
 input:focus{outline:0;border-color:var(--gold)}
-#name{display:none}
+#name,#phone{display:none}
 .err{color:#d62839;min-height:22px;font-size:14px}
 .err.shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -55,7 +55,29 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
 .ch[open] summary{border-bottom:1px solid #c9cfe055;margin-bottom:8px}
 .ch h4{margin:8px 16px;font-size:13px;color:var(--mute)}
 .ch .lesson{margin:0 12px 10px;width:calc(100% - 24px);box-shadow:none;background:var(--bg)}
-.vwrap{position:relative}.shield{position:absolute;top:0;left:0;right:0;height:64px}
+.chap{font-size:16px;margin:18px 0 10px}
+.q{background:var(--card);padding:16px;border-radius:16px;margin-bottom:12px}.q b{display:block;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;border-radius:12px;background:var(--bg);color:var(--tx);border:2px solid transparent}
+.opt.sel{border-color:var(--gold)}.opt.ok{background:#1b8a4a33;border-color:#1b8a4a}.opt.bad{background:#d6283933;border-color:#d62839}
+.tbar{position:sticky;top:0;background:var(--bg);padding:10px 0;display:flex;justify-content:space-between;font-weight:700;z-index:2}
+.vp{margin-bottom:14px;border-radius:16px;overflow:hidden;background:#000}
+.vbox{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.vbox iframe{position:absolute;left:0;top:-30%;width:100%;height:160%;border:0;margin:0!important;aspect-ratio:auto!important;border-radius:0!important}
+.shield{position:absolute;inset:0}
+.vc{display:flex;gap:8px;align-items:center;padding:8px 10px;background:#0c1426;color:#fff}
+.vc button{background:none;color:#fff;font-size:18px;padding:4px 8px}.vc input{flex:1;margin:0;padding:0;border:0;accent-color:var(--gold)}.vc span{font-size:12px;white-space:nowrap}
+.vp:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:14px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{white-space:nowrap;padding:10px 16px;border-radius:99px;background:var(--card);color:var(--tx);font-weight:600}
+.tabs button.on{background:var(--gold);color:var(--ink)}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);padding:14px;border-radius:16px;margin-bottom:12px;box-shadow:0 4px 16px #14213d14;animation:in .4s both;cursor:pointer;transition:transform .15s}.item:active{transform:scale(.96)}
+.item div{flex:1}.item small{display:block;color:var(--mute)}.ic{font-size:26px}
+#prof{width:44px;height:44px;border-radius:50%;background:var(--gold)!important;color:var(--ink)!important;font-size:20px;padding:0!important}
+.pcard{text-align:center;background:var(--card);padding:24px;border-radius:22px;margin-bottom:14px;box-shadow:0 6px 24px #14213d1a;animation:in .4s}.pcard p{color:var(--mute)}
+.av{width:72px;height:72px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:32px;font-weight:700;display:grid;place-content:center;margin:0 auto 10px}
+.prow{display:flex;justify-content:space-between;gap:10px;background:var(--card);padding:14px;border-radius:14px;margin-bottom:8px}.prow span{color:var(--mute)}
+.wel{position:fixed;inset:0;background:#0009;display:grid;place-content:center;z-index:20;animation:in .3s}
+.wel>div{background:var(--card);padding:28px;border-radius:24px;text-align:center;max-width:300px;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}.wel .em{font-size:52px}.wel p{color:var(--mute);margin:8px 0 16px}
 #player iframe.doc{aspect-ratio:3/4}
 .buy{background:var(--card);padding:18px;border-radius:18px;margin-bottom:14px;box-shadow:0 6px 24px #14213d1a}.buy p{margin:8px 0;color:var(--mute)}
 .pay{display:block;text-align:center;text-decoration:none;margin:10px 0}
@@ -66,7 +88,7 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
  <div class="auth">
   <img src="icon.svg" alt="">
   <h2 id="title">Welcome back</h2>
-  <input id="name" placeholder="Your name">
+  <input id="name" placeholder="Your name"><input id="phone" type="tel" placeholder="Mobile number">
   <input id="email" type="email" placeholder="Email">
   <input id="pass" type="password" placeholder="Password (min 6 characters)">
   <div class="err" id="err"></div>
@@ -75,19 +97,22 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
  </div>
 </div>
 <div class="wrap" id="appView" hidden>
- <header><h1>Our courses</h1><button id="out">Log out</button></header>
+ <header><h1>Anirban Coaching</h1><button id="prof" aria-label="Profile">👤</button></header>
+ <div class="tabs" id="tabs"><button data-t="paid" class="on">Paid courses</button><button data-t="free">Free courses</button><button data-t="tests">Mock tests</button><button data-t="notes">PDF notes</button></div>
  <div id="list"></div>
 </div>
-<div class="wrap" id="detailView" hidden><button class="back" id="back">← Back</button><h1 id="dTitle"></h1><p id="dDesc"></p><div id="player"></div><div id="buy" class="buy" hidden></div><div id="lessons"></div></div>
+<div class="wrap" id="detailView" hidden><button class="back" id="back">← Back</button><h1 id="dTitle"></h1><p id="dDesc"></p><div id="player"></div><div id="buy" class="buy" hidden></div><div id="lessons"></div><div id="tests"></div></div>
+<div class="wrap" id="testView" hidden><button class="back" id="tback">← Back to course</button><div class="tbar"><span id="tTitle"></span><span id="tTimer"></span></div><div id="tBody"></div></div>
+<div class="wrap" id="profileView" hidden><button class="back" id="pback">← Back</button><div class="pcard"><div class="av" id="pav"></div><h2 id="pn"></h2><p id="pm"></p></div><div id="pdet"></div><h3 class="chap">My purchases</h3><div id="pbuy"></div><button class="btn" id="out" style="margin-top:18px">Log out</button></div>
 <script type="module">
 import {auth,db} from "./firebase-config.js";
 import {onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {collection,query,where,onSnapshot,getDocs,getDoc,addDoc,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);
-let reg=false,unsub=null,cs={};
+let reg=false,unsub=null,cs={},iun=null,tab='paid',its={},fromHome=false;
 const t0=Date.now();
 function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML}
-function setMode(){$('title').textContent=reg?'Create account':'Welcome back';$('name').style.display=reg?'block':'none';$('go').textContent=reg?'Register':'Log in';$('swap').textContent=reg?'Have an account? Log in':'New here? Create account'}
+function setMode(){$('title').textContent=reg?'Create account':'Welcome back';$('name').style.display=$('phone').style.display=reg?'block':'none';$('go').textContent=reg?'Register':'Log in';$('swap').textContent=reg?'Have an account? Log in':'New here? Create account'}
 $('swap').onclick=()=>{reg=!reg;setMode()};
 function fail(m){const e=$('err');e.textContent=m;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
 $('go').onclick=async()=>{
@@ -96,18 +121,41 @@ $('go').onclick=async()=>{
   if(reg){
    if(!$('name').value.trim())return fail('Enter your name.');
    const c=await createUserWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value);
-   await setDoc(doc(db,'users',c.user.uid),{name:$('name').value.trim(),email:c.user.email,role:'student',createdAt:serverTimestamp()});
+   await setDoc(doc(db,'users',c.user.uid),{name:$('name').value.trim(),phone:$('phone').value.trim(),email:c.user.email,role:'student',createdAt:serverTimestamp()});welcome($('name').value.trim());
   }else await signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value);
  }catch(e){fail(e.code==='auth/invalid-credential'?'Wrong email or password.':e.code==='auth/email-already-in-use'?'This email already has an account. Log in instead.':e.code==='auth/weak-password'?'Password needs at least 6 characters.':'Something went wrong. Check your details and try again.')}
 };
 $('out').onclick=()=>signOut(auth);
-function render(snap){
- const l=$('list');
- if(snap.empty){l.innerHTML='<p class="empty">No courses yet. Check back soon.</p>';return}
- cs={};l.innerHTML=snap.docs.map((d,i)=>{const c=d.data();cs[d.id]=c;
-  return `<div class="course" data-id="${d.id}" style="animation-delay:${i*90}ms">${c.thumbnail?`<img src="${esc(c.thumbnail)}" alt="" loading="lazy">`:''}<div><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><span class="price">${c.price>0?'₹'+c.price:'Free'}</span></div></div>`}).join('');
+const price=c=>c.price>0?'₹'+c.price:'Free';
+function renderHome(){
+ let a;
+ if(tab==='paid'||tab==='free')a=Object.entries(cs).filter(([,c])=>tab==='paid'?c.price>0:!(c.price>0)).map(([id,c],i)=>`<div class="course" data-id="${id}" style="animation-delay:${i*90}ms">${c.thumbnail?`<img src="${esc(c.thumbnail)}" alt="" loading="lazy">`:''}<div><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><span class="price">${price(c)}</span></div></div>`);
+ else a=Object.entries(its).filter(([,t])=>t.kind===(tab==='tests'?'test':'note')).map(([id,t],i)=>`<div class="item" data-item="${id}" style="animation-delay:${i*70}ms"><span class="ic">${t.kind==='test'?'📝':'📄'}</span><div><b>${esc(t.title)}</b><small>${t.kind==='test'?(t.count||0)+' questions · '+(t.duration||30)+' min':'PDF notes'}</small></div><span class="price">${price(t)}</span></div>`);
+ $('list').innerHTML=a.length?a.join(''):'<p class="empty">Nothing here yet. Check back soon.</p>';
 }
-$('list').onclick=e=>{const c=e.target.closest('.course');if(c)openCourse(c.dataset.id)};
+function render(snap){cs={};snap.docs.forEach(d=>cs[d.id]=d.data());renderHome()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderHome()};
+$('list').onclick=e=>{const c=e.target.closest('.course');if(c)return openCourse(c.dataset.id);const t=e.target.closest('.item');if(t)openItem(t.dataset.item)};
+function showDetail(c){$('appView').hidden=true;$('detailView').hidden=false;scrollTo(0,0);$('dTitle').textContent=c.title;$('dDesc').textContent='';$('player').innerHTML='';$('lessons').innerHTML='';$('tests').innerHTML='';$('buy').hidden=true}
+async function openItem(id){const it=its[id];
+ try{const d=(await getDoc(doc(db,'items',id,'content','main'))).data();
+  if(it.kind==='test'){fromHome=true;return startTest({title:it.title,duration:it.duration,questions:d.questions})}
+  const g=(d.url.match(/\/d\/([\w-]+)/)||d.url.match(/[?&]id=([\w-]+)/)||[])[1];
+  if(!g)return void window.open(d.url,'_blank');
+  showDetail(it);$('player').innerHTML=`<iframe class="doc" src="https://drive.google.com/file/d/${g}/preview"></iframe>`;
+ }catch{showDetail(it);renderBuy(id,it)}}
+$('prof').onclick=async()=>{
+ const u=auth.currentUser;$('appView').hidden=true;$('profileView').hidden=false;scrollTo(0,0);
+ let d={};try{d=(await getDoc(doc(db,'users',u.uid))).data()||{}}catch{}
+ const nm=d.name||u.email;$('pav').textContent=nm[0].toUpperCase();$('pn').textContent=nm;$('pm').textContent=u.email;
+ const j=d.createdAt?d.createdAt.toDate().toLocaleDateString([],{dateStyle:'medium'}):'';
+ $('pdet').innerHTML=[['Phone',d.phone],['Member since',j],['Account',d.role==='admin'?'Admin':'Student']].filter(x=>x[1]).map(([k,v])=>`<div class="prow"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+ let en=[],ps=[];
+ try{en=(await getDocs(collection(db,'users',u.uid,'enrolled'))).docs.map(x=>x.data().courseTitle)}catch{}
+ try{ps=(await getDocs(query(collection(db,'payments'),where('uid','==',u.uid)))).docs.map(x=>x.data()).filter(p=>p.status!=='approved')}catch{}
+ $('pbuy').innerHTML=(en.map(t=>`<div class="prow"><span>✅ ${esc(t)}</span><b>Unlocked</b></div>`).join('')+ps.map(p=>`<div class="prow"><span>${esc(p.courseTitle)}</span><b>${p.status==='pending'?'Under review':'Rejected'}</b></div>`).join(''))||'<p class="empty">No purchases yet.</p>'};
+$('pback').onclick=()=>{$('profileView').hidden=true;$('appView').hidden=false};
+function welcome(n){const w=document.createElement('div');w.className='wel';w.innerHTML=`<div><div class="em">🎉</div><h2>Welcome, ${esc(n)}!</h2><p>Your account is ready. Happy learning with Anirban Coaching.</p><button class="btn">Start learning</button></div>`;w.onclick=()=>w.remove();document.body.appendChild(w);setTimeout(()=>w.remove(),4500)}
 $('back').onclick=()=>{$('detailView').hidden=true;$('appView').hidden=false;$('player').innerHTML=''};
 async function renderBuy(id,c){
  const box=$('buy'),u=auth.currentUser;box.hidden=false;box.innerHTML='<p class="empty">Loading…</p>';
@@ -120,8 +168,47 @@ async function renderBuy(id,c){
  $('paid').onclick=async()=>{const v=$('utr').value.trim();if(v.length<8)return alert('Enter the full transaction ID.');
   await addDoc(collection(db,'payments'),{uid:u.uid,email:u.email,courseId:id,courseTitle:c.title,amount:c.price,utr:v,status:'pending',createdAt:serverTimestamp()});renderBuy(id,c)};
 }
+let yt=null,vint=null,ytReady=null;
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function loadYT(){return ytReady||(ytReady=new Promise(r=>{if(window.YT&&YT.Player)return r();const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);window.onYouTubeIframeAPIReady=r}))}
+async function playVideo(v){
+ await loadYT();clearInterval(vint);yt=null;
+ $('player').innerHTML='<div class="vp"><div class="vbox"><div id="yt"></div><div class="shield" id="vs"></div></div><div class="vc"><button id="vpp">▶</button><input type="range" id="vsk" min="0" max="1000" value="0"><span id="vt">0:00</span><button id="vsp">1x</button><button id="vfs">⛶</button></div></div>';
+ yt=new YT.Player('yt',{videoId:v,host:'https://www.youtube-nocookie.com',playerVars:{controls:0,disablekb:1,modestbranding:1,rel:0,iv_load_policy:3,fs:0,playsinline:1},events:{onStateChange:e=>{$('vpp').textContent=e.data===1?'⏸':'▶'}}});
+ const pp=()=>yt.getPlayerState()===1?yt.pauseVideo():yt.playVideo();
+ $('vpp').onclick=pp;$('vs').onclick=pp;
+ $('vsk').oninput=()=>yt.seekTo(yt.getDuration()*$('vsk').value/1000,true);
+ const sp=[1,1.25,1.5,2];let si=0;$('vsp').onclick=()=>{si=(si+1)%4;yt.setPlaybackRate(sp[si]);$('vsp').textContent=sp[si]+'x'};
+ $('vfs').onclick=()=>{const e=document.querySelector('.vp');document.fullscreenElement?document.exitFullscreen():(e.requestFullscreen||e.webkitRequestFullscreen).call(e)};
+ vint=setInterval(()=>{try{const d=yt.getDuration()||0,c=yt.getCurrentTime()||0;if(d&&document.activeElement!==$('vsk'))$('vsk').value=c/d*1000;$('vt').textContent=fmt(c)+' / '+fmt(d)}catch{}},500);
+}
+function liveSec(ls){const a=ls.map((l,i)=>[l,i]).filter(x=>x[0].type==='live');if(!a.length)return'';
+ return '<h3 class="chap">🔴 Live classes</h3>'+a.map(([l,i])=>`<button class="lesson" data-i="${i}"><span>🔴</span><div>${esc(l.title)}<small style="display:block;color:var(--mute)">${l.startsAt?new Date(l.startsAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):''}</small></div></button>`).join('')}
+let tl=[],tmr=null;
+async function loadTests(id){
+ const col=collection(db,'courses',id,'tests');let s;
+ try{s=await getDocs(col)}catch{try{s=await getDocs(query(col,where('isFree','==',true)))}catch{s=null}}
+ tl=s?s.docs.map(d=>d.data()).sort((a,b)=>(a.order||0)-(b.order||0)):[];
+ $('tests').innerHTML=tl.length?'<h3 class="chap">📝 Mock tests</h3>'+tl.map((t,i)=>`<button class="lesson" data-t="${i}"><span>📝</span><div>${esc(t.title)}<small style="display:block;color:var(--mute)">${t.questions.length} questions · ${t.duration} min</small></div>${t.isFree?'<em>Free</em>':''}</button>`).join(''):'';
+}
+$('tests').onclick=e=>{const b=e.target.closest('[data-t]');if(b){fromHome=false;startTest(tl[b.dataset.t])}};
+function startTest(t){
+ $('detailView').hidden=true;$('testView').hidden=false;scrollTo(0,0);
+ const n=t.questions.length,ans=Array(n).fill(-1);let left=(t.duration||30)*60,done=false;
+ $('tTitle').textContent=t.title;
+ $('tBody').innerHTML=t.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<button class="opt" data-i="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div>`).join('')+'<button class="btn" id="tsub">Submit test</button>';
+ const finish=()=>{if(done)return;done=true;clearInterval(tmr);let ok=0;
+  t.questions.forEach((q,i)=>{if(ans[i]===q.answer)ok++;document.querySelectorAll(`.opt[data-i="${i}"]`).forEach(b=>{const j=+b.dataset.j;b.classList.toggle('ok',j===q.answer);b.classList.toggle('bad',j===ans[i]&&j!==q.answer)})});
+  const sk=ans.filter(a=>a<0).length;$('tsub').remove();$('tTimer').textContent='Done';
+  $('tBody').insertAdjacentHTML('afterbegin',`<div class="q" style="text-align:center"><h2>${ok} / ${n}</h2><p>${Math.round(ok/n*100)}% correct · ${n-ok-sk} wrong · ${sk} skipped</p></div>`);scrollTo(0,0)};
+ const tick=()=>{const m=Math.floor(left/60),s=left%60;$('tTimer').textContent='⏱ '+m+':'+String(s).padStart(2,'0');if(left--<=0)finish()};
+ $('tBody').onclick=e=>{const b=e.target.closest('.opt');if(!b||done)return;ans[+b.dataset.i]=+b.dataset.j;b.parentElement.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b))};
+ $('tsub').onclick=()=>{if(confirm('Submit the test now?'))finish()};
+ clearInterval(tmr);tick();tmr=setInterval(tick,1000);
+}
+$('tback').onclick=()=>{clearInterval(tmr);$('testView').hidden=true;(fromHome?$('appView'):$('detailView')).hidden=false};
 function chapters(ls){
- const m=new Map();ls.forEach((l,i)=>{const k=l.chapter||'Other';if(!m.has(k))m.set(k,[]);m.get(k).push([l,i])});
+ const m=new Map();ls.forEach((l,i)=>{if(l.type==='live')return;const k=l.chapter||'Other';if(!m.has(k))m.set(k,[]);m.get(k).push([l,i])});
  const row=([l,i])=>`<button class="lesson" data-i="${i}"><span>${l.type==='pdf'?'📄':'▶'}</span>${esc(l.title)}${l.isFree?'<em>Free</em>':''}</button>`;
  return [...m].map(([k,a],n)=>{const v=a.filter(x=>x[0].type!=='pdf'),p=a.filter(x=>x[0].type==='pdf');
   return `<details class="ch" ${n===0?'open':''}><summary>${esc(k)}<small>${v.length} classes · ${p.length} PDFs</small></summary>${v.length?'<h4>Classes</h4>'+v.map(row).join(''):''}${p.length?'<h4>Notes (PDF)</h4>'+p.map(row).join(''):''}</details>`}).join('');
@@ -133,19 +220,21 @@ async function openCourse(id){
  const col=collection(db,'courses',id,'lessons');let snap,limited=false;
  try{snap=await getDocs(col)}catch{limited=true;try{snap=await getDocs(query(col,where('isFree','==',true)))}catch{$('lessons').innerHTML='<p class="empty">Could not load lessons.</p>';return}}
  const ls=snap.docs.map(d=>d.data()).sort((a,b)=>(a.order||0)-(b.order||0));
- $('lessons').innerHTML=(ls.length?chapters(ls):'<p class="empty">No lessons yet.</p>')+(limited?'<p class="lock">🔒 Full course unlocks after enrollment.</p>':'');
+ $('lessons').innerHTML=liveSec(ls)+(ls.length?chapters(ls):'<p class="empty">No lessons yet.</p>')+(limited?'<p class="lock">🔒 Full course unlocks after enrollment.</p>':'');
  if(limited&&c.price>0)renderBuy(id,c);
+ loadTests(id);
  $('lessons').onclick=e=>{const b=e.target.closest('.lesson');if(!b)return;const l=ls[b.dataset.i];
   if(l.type==='pdf'){const g=(l.url.match(/\/d\/([\w-]+)/)||l.url.match(/[?&]id=([\w-]+)/)||[])[1];if(g){$('player').innerHTML=`<iframe class="doc" src="https://drive.google.com/file/d/${g}/preview"></iframe>`;$('player').scrollIntoView({behavior:'smooth'})}else window.open(l.url,'_blank')}
-  else{const v=ytId(l.url);$('player').innerHTML=v?`<div class="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/${v}?rel=0&modestbranding=1&disablekb=1&iv_load_policy=3&playsinline=1" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe><div class="shield"></div></div>`:'<p class="empty">This video link is not valid.</p>';$('player').scrollIntoView({behavior:'smooth'})}};
+  else{const v=ytId(l.url);if(v)playVideo(v);else $('player').innerHTML='<p class="empty">This video link is not valid.</p>';$('player').scrollIntoView({behavior:'smooth'})}};
 }
 onAuthStateChanged(auth,u=>{
  const show=()=>{
   const s=$('splash');if(s){s.style.opacity=0;setTimeout(()=>s.remove(),600)}
-  $('authView').hidden=!!u;$('appView').hidden=!u;$('detailView').hidden=true;
+  $('authView').hidden=!!u;$('appView').hidden=!u;$('detailView').hidden=true;$('testView').hidden=true;$('profileView').hidden=true;
  };
  setTimeout(show,Math.max(0,2000-(Date.now()-t0)));
- if(unsub){unsub();unsub=null}
+ if(unsub){unsub();unsub=null}if(iun){iun();iun=null}
+ if(u)iun=onSnapshot(query(collection(db,'items'),where('isPublished','==',true)),s=>{its={};s.docs.forEach(d=>its[d.id]=d.data());renderHome()},()=>{});
  if(u)unsub=onSnapshot(query(collection(db,'courses'),where('isPublished','==',true)),render,()=>{$('list').innerHTML='<p class="empty">Could not load courses. Check your internet.</p>'});
 });
 </script></body></html>
