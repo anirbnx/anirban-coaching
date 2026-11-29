@@ -48,6 +48,17 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
 .lesson{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--tx);padding:14px;border-radius:14px;margin-bottom:10px;box-shadow:0 4px 16px #14213d14;animation:in .4s both}
 .lesson em{margin-left:auto;color:var(--gold);font-style:normal;font-size:13px;font-weight:700}
 .lock{color:var(--mute);text-align:center;padding:12px}
+.ch{background:var(--card);border-radius:18px;margin-bottom:12px;box-shadow:0 4px 16px #14213d14;overflow:hidden;animation:in .4s both}
+.ch summary{list-style:none;cursor:pointer;padding:16px;font-weight:700;display:flex;flex-direction:column;gap:2px}
+.ch summary::-webkit-details-marker{display:none}
+.ch summary small{color:var(--mute);font-weight:400;font-size:13px}
+.ch[open] summary{border-bottom:1px solid #c9cfe055;margin-bottom:8px}
+.ch h4{margin:8px 16px;font-size:13px;color:var(--mute)}
+.ch .lesson{margin:0 12px 10px;width:calc(100% - 24px);box-shadow:none;background:var(--bg)}
+.vwrap{position:relative}.shield{position:absolute;top:0;left:0;right:0;height:64px}
+#player iframe.doc{aspect-ratio:3/4}
+.buy{background:var(--card);padding:18px;border-radius:18px;margin-bottom:14px;box-shadow:0 6px 24px #14213d1a}.buy p{margin:8px 0;color:var(--mute)}
+.pay{display:block;text-align:center;text-decoration:none;margin:10px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="splash"><img src="icon.svg" alt=""><h1>Anirban Coaching</h1></div>
@@ -67,11 +78,11 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
  <header><h1>Our courses</h1><button id="out">Log out</button></header>
  <div id="list"></div>
 </div>
-<div class="wrap" id="detailView" hidden><button class="back" id="back">← Back</button><h1 id="dTitle"></h1><p id="dDesc"></p><div id="player"></div><div id="lessons"></div></div>
+<div class="wrap" id="detailView" hidden><button class="back" id="back">← Back</button><h1 id="dTitle"></h1><p id="dDesc"></p><div id="player"></div><div id="buy" class="buy" hidden></div><div id="lessons"></div></div>
 <script type="module">
 import {auth,db} from "./firebase-config.js";
 import {onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {collection,query,where,onSnapshot,getDocs,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {collection,query,where,onSnapshot,getDocs,getDoc,addDoc,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 let reg=false,unsub=null,cs={};
 const t0=Date.now();
@@ -98,17 +109,35 @@ function render(snap){
 }
 $('list').onclick=e=>{const c=e.target.closest('.course');if(c)openCourse(c.dataset.id)};
 $('back').onclick=()=>{$('detailView').hidden=true;$('appView').hidden=false;$('player').innerHTML=''};
+async function renderBuy(id,c){
+ const box=$('buy'),u=auth.currentUser;box.hidden=false;box.innerHTML='<p class="empty">Loading…</p>';
+ const ps=await getDocs(query(collection(db,'payments'),where('uid','==',u.uid),where('courseId','==',id)));
+ const st=ps.docs.map(d=>d.data().status);
+ if(st.includes('pending')){box.innerHTML='<h3>Payment under review</h3><p>We have your payment details. The course unlocks as soon as it is approved.</p>';return}
+ let upi='';try{upi=(await getDoc(doc(db,'settings','payment'))).data().upiId}catch{}
+ if(!upi){box.innerHTML='<p class="lock">Payments are not open yet. Please check back soon.</p>';return}
+ box.innerHTML=`<h3>Unlock this course for ₹${c.price}</h3><p>1. Pay ₹${c.price} to UPI ID <b>${esc(upi)}</b></p><a class="btn pay" href="upi://pay?pa=${encodeURIComponent(upi)}&pn=Anirban%20Coaching&am=${c.price}&cu=INR&tn=${encodeURIComponent(c.title)}">Pay ₹${c.price} with a UPI app</a><p>2. Enter the UTR / transaction ID from your payment:</p><input id="utr" placeholder="UTR / transaction ID"><button class="btn" id="paid">I have paid</button>${st.includes('rejected')?'<p style="color:#d62839">Your last payment could not be verified. Check the ID and try again.</p>':''}`;
+ $('paid').onclick=async()=>{const v=$('utr').value.trim();if(v.length<8)return alert('Enter the full transaction ID.');
+  await addDoc(collection(db,'payments'),{uid:u.uid,email:u.email,courseId:id,courseTitle:c.title,amount:c.price,utr:v,status:'pending',createdAt:serverTimestamp()});renderBuy(id,c)};
+}
+function chapters(ls){
+ const m=new Map();ls.forEach((l,i)=>{const k=l.chapter||'Other';if(!m.has(k))m.set(k,[]);m.get(k).push([l,i])});
+ const row=([l,i])=>`<button class="lesson" data-i="${i}"><span>${l.type==='pdf'?'📄':'▶'}</span>${esc(l.title)}${l.isFree?'<em>Free</em>':''}</button>`;
+ return [...m].map(([k,a],n)=>{const v=a.filter(x=>x[0].type!=='pdf'),p=a.filter(x=>x[0].type==='pdf');
+  return `<details class="ch" ${n===0?'open':''}><summary>${esc(k)}<small>${v.length} classes · ${p.length} PDFs</small></summary>${v.length?'<h4>Classes</h4>'+v.map(row).join(''):''}${p.length?'<h4>Notes (PDF)</h4>'+p.map(row).join(''):''}</details>`}).join('');
+}
 function ytId(u){const m=(u||'').match(/(?:youtu\.be\/|v=|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/);return m?m[1]:null}
 async function openCourse(id){
  const c=cs[id];$('appView').hidden=true;$('detailView').hidden=false;scrollTo(0,0);
- $('dTitle').textContent=c.title;$('dDesc').textContent=c.description||'';$('player').innerHTML='';$('lessons').innerHTML='<p class="empty">Loading…</p>';
+ $('dTitle').textContent=c.title;$('dDesc').textContent=c.description||'';$('player').innerHTML='';$('buy').hidden=true;$('lessons').innerHTML='<p class="empty">Loading…</p>';
  const col=collection(db,'courses',id,'lessons');let snap,limited=false;
  try{snap=await getDocs(col)}catch{limited=true;try{snap=await getDocs(query(col,where('isFree','==',true)))}catch{$('lessons').innerHTML='<p class="empty">Could not load lessons.</p>';return}}
  const ls=snap.docs.map(d=>d.data()).sort((a,b)=>(a.order||0)-(b.order||0));
- $('lessons').innerHTML=(ls.length?ls.map((l,i)=>`<button class="lesson" data-i="${i}"><span>${l.type==='pdf'?'📄':'▶'}</span>${esc(l.title)}${l.isFree?'<em>Free</em>':''}</button>`).join(''):'<p class="empty">No lessons yet.</p>')+(limited?'<p class="lock">🔒 Full course unlocks after enrollment.</p>':'');
+ $('lessons').innerHTML=(ls.length?chapters(ls):'<p class="empty">No lessons yet.</p>')+(limited?'<p class="lock">🔒 Full course unlocks after enrollment.</p>':'');
+ if(limited&&c.price>0)renderBuy(id,c);
  $('lessons').onclick=e=>{const b=e.target.closest('.lesson');if(!b)return;const l=ls[b.dataset.i];
-  if(l.type==='pdf')window.open(l.url,'_blank');
-  else{const v=ytId(l.url);$('player').innerHTML=v?`<iframe src="https://www.youtube-nocookie.com/embed/${v}?rel=0" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe>`:'<p class="empty">This video link is not valid.</p>';$('player').scrollIntoView({behavior:'smooth'})}};
+  if(l.type==='pdf'){const g=(l.url.match(/\/d\/([\w-]+)/)||l.url.match(/[?&]id=([\w-]+)/)||[])[1];if(g){$('player').innerHTML=`<iframe class="doc" src="https://drive.google.com/file/d/${g}/preview"></iframe>`;$('player').scrollIntoView({behavior:'smooth'})}else window.open(l.url,'_blank')}
+  else{const v=ytId(l.url);$('player').innerHTML=v?`<div class="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/${v}?rel=0&modestbranding=1&disablekb=1&iv_load_policy=3&playsinline=1" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe><div class="shield"></div></div>`:'<p class="empty">This video link is not valid.</p>';$('player').scrollIntoView({behavior:'smooth'})}};
 }
 onAuthStateChanged(auth,u=>{
  const show=()=>{

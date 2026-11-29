@@ -37,6 +37,8 @@ label input{width:auto;margin:0}
 </div>
 <div id="panel" hidden>
  <div class="top"><h1>Manage courses</h1><button class="sm" id="out">Log out</button></div>
+ <div class="box"><h2>Payment requests</h2><div id="pays"><p>No pending payments.</p></div></div>
+ <div class="box"><h2>UPI ID for payments</h2><input id="upi" placeholder="yourname@upi"><button class="btn" id="upisave">Save UPI ID</button></div>
  <div class="box">
   <h2 id="ft">Add a course</h2>
   <input id="t" placeholder="Course title">
@@ -48,13 +50,13 @@ label input{width:auto;margin:0}
   <button class="sm" id="cancel" hidden style="margin:10px 0 0">Cancel edit</button>
  </div>
  <div class="box"><h2>All courses</h2><div id="list"></div></div>
- <div class="box" id="lbox" hidden><div class="top"><h2 id="lt">Lessons</h2><button class="sm" id="lclose">Close</button></div><input id="lti" placeholder="Lesson title"><select id="lty"><option value="video">Video (YouTube link)</option><option value="pdf">PDF or notes link</option></select><input id="lu" placeholder="Link"><input id="lo" type="number" placeholder="Order (1, 2, 3…)"><label><input type="checkbox" id="lf"> Free preview for everyone</label><button class="btn" id="lsave">Add lesson</button><div id="ll"></div></div>
+ <div class="box" id="lbox" hidden><div class="top"><h2 id="lt">Lessons</h2><button class="sm" id="lclose">Close</button></div><input id="lc" list="chs" placeholder="Chapter name (e.g. Chapter 1: Number System)"><datalist id="chs"></datalist><input id="lti" placeholder="Lesson title"><select id="lty"><option value="video">Video (YouTube link)</option><option value="pdf">PDF or notes link</option></select><input id="lu" placeholder="Link"><input id="lo" type="number" placeholder="Order (1, 2, 3…)"><label><input type="checkbox" id="lf"> Free preview for everyone</label><button class="btn" id="lsave">Add lesson</button><div id="ll"></div></div>
 </div>
 </div>
 <script type="module">
 import {auth,db} from "./firebase-config.js";
 import {onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {collection,onSnapshot,doc,getDoc,addDoc,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {collection,onSnapshot,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 let editId=null,unsub=null,courses={};
 const esc=s=>{const d=document.createElement('div');d.textContent=s??'';return d.innerHTML};
@@ -75,13 +77,18 @@ $('list').onclick=async e=>{
  if(b.dataset.a==='les')openLessons(id);
  if(b.dataset.a==='edit'){editId=id;$('t').value=c.title;$('d').value=c.description||'';$('pr').value=c.price||0;$('th').value=c.thumbnail||'';$('pub').checked=!!c.isPublished;$('ft').textContent='Edit course';$('save').textContent='Update course';$('cancel').hidden=false;scrollTo({top:0,behavior:'smooth'})}
 };
-let lid=null,lun=null;
+let lid=null,lun=null,pays={},punsub=null;
+$('upisave').onclick=async()=>{const v=$('upi').value.trim();if(!v.includes('@'))return alert('Enter a valid UPI ID like name@upi.');await setDoc(doc(db,'settings','payment'),{upiId:v});alert('UPI ID saved.')};
+$('pays').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=pays[b.dataset.p];
+ if(b.dataset.a==='ok'){await setDoc(doc(db,'users',p.uid,'enrolled',p.courseId),{courseTitle:p.courseTitle,approvedAt:serverTimestamp()});await updateDoc(doc(db,'payments',b.dataset.p),{status:'approved'})}
+ else if(confirm('Reject this payment?'))await updateDoc(doc(db,'payments',b.dataset.p),{status:'rejected'})};
 function openLessons(id){lid=id;$('lt').textContent='Lessons: '+courses[id].title;$('lbox').hidden=false;$('lbox').scrollIntoView({behavior:'smooth'});if(lun)lun();
  lun=onSnapshot(collection(db,'courses',id,'lessons'),s=>{const a=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(x.order||0)-(y.order||0));
-  $('ll').innerHTML=a.length?a.map(l=>`<div class="row"><div><b>${esc(l.title)}</b><small>${l.type==='pdf'?'PDF':'Video'} · #${l.order||0}${l.isFree?' · Free preview':''}</small></div><button class="sm del" data-lid="${l.id}">Delete</button></div>`).join(''):'<p>No lessons yet.</p>'})}
+  $('chs').innerHTML=[...new Set(a.map(l=>l.chapter).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+  $('ll').innerHTML=a.length?a.map(l=>`<div class="row"><div><b>${esc(l.title)}</b><small>${l.chapter?esc(l.chapter)+' · ':''}${l.type==='pdf'?'PDF':'Video'} · #${l.order||0}${l.isFree?' · Free preview':''}</small></div><button class="sm del" data-lid="${l.id}">Delete</button></div>`).join(''):'<p>No lessons yet.</p>'})}
 $('lclose').onclick=()=>{$('lbox').hidden=true;if(lun){lun();lun=null}};
 $('lsave').onclick=async()=>{if(!$('lti').value.trim()||!$('lu').value.trim())return alert('Enter the lesson title and link.');
- await addDoc(collection(db,'courses',lid,'lessons'),{title:$('lti').value.trim(),type:$('lty').value,url:$('lu').value.trim(),order:Number($('lo').value)||0,isFree:$('lf').checked});
+ await addDoc(collection(db,'courses',lid,'lessons'),{chapter:$('lc').value.trim(),title:$('lti').value.trim(),type:$('lty').value,url:$('lu').value.trim(),order:Number($('lo').value)||0,isFree:$('lf').checked});
  $('lti').value='';$('lu').value='';$('lo').value=(Number($('lo').value)||0)+1;$('lf').checked=false};
 $('ll').onclick=async e=>{const b=e.target.closest('[data-lid]');if(b&&confirm('Delete this lesson?'))await deleteDoc(doc(db,'courses',lid,'lessons',b.dataset.lid))};
 onAuthStateChanged(auth,async u=>{
@@ -90,6 +97,9 @@ onAuthStateChanged(auth,async u=>{
  const s=await getDoc(doc(db,'users',u.uid));
  if(!s.exists()||s.data().role!=='admin'){await signOut(auth);$('m').textContent='This account is not an admin.';return}
  $('login').hidden=true;$('panel').hidden=false;
+ getDoc(doc(db,'settings','payment')).then(s=>{if(s.exists())$('upi').value=s.data().upiId||''}).catch(()=>{});
+ if(punsub)punsub();punsub=onSnapshot(collection(db,'payments'),s=>{pays={};s.docs.forEach(d=>pays[d.id]=d.data());const a=s.docs.filter(d=>d.data().status==='pending');
+  $('pays').innerHTML=a.length?a.map(d=>{const p=d.data();return `<div class="row"><div><b>${esc(p.courseTitle)} · ₹${p.amount}</b><small>${esc(p.email)} · UTR ${esc(p.utr)}</small></div><div><button class="sm" data-a="ok" data-p="${d.id}">Approve</button><button class="sm del" data-a="no" data-p="${d.id}">Reject</button></div></div>`}).join(''):'<p>No pending payments.</p>'});
  unsub=onSnapshot(collection(db,'courses'),snap=>{
   courses={};snap.docs.forEach(d=>courses[d.id]=d.data());
   $('list').innerHTML=snap.empty?'<p>No courses yet.</p>':snap.docs.map((d,i)=>{const c=d.data();
