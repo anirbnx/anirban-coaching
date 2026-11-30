@@ -39,19 +39,20 @@ label input{width:auto;margin:0}
  <div class="top"><h1>Manage courses</h1><button class="sm" id="out">Log out</button></div>
  <div class="box"><h2>Payment requests</h2><div id="pays"><p>No pending payments.</p></div></div>
  <div class="box"><h2>Who purchased</h2><div id="buyers"><p>No purchases yet.</p></div></div>
+ <div class="box"><h2>Send notification</h2><input id="nt" placeholder="Title"><textarea id="nb" rows="2" placeholder="Message (optional)"></textarea><select id="nc"><option value="">No course link</option></select><button class="btn" id="nsend">Send to all students</button><div id="nl"></div></div>
  <div class="box"><h2>UPI ID for payments</h2><input id="upi" placeholder="yourname@upi"><button class="btn" id="upisave">Save UPI ID</button></div>
  <div class="box">
   <h2 id="ft">Add a course</h2>
   <input id="t" placeholder="Course title">
   <textarea id="d" rows="3" placeholder="Short description"></textarea>
-  <input id="pr" type="number" min="0" placeholder="Price in ₹ (0 = free)">
+  <input id="pr" type="number" min="0" placeholder="Price in ₹ (0 = free)"><input id="va" type="number" min="0" placeholder="Validity in days (0 = lifetime)">
   <input id="th" placeholder="Thumbnail image link">
   <label><input type="checkbox" id="pub" checked> Show to students</label>
   <button class="btn" id="save">Save course</button>
   <button class="sm" id="cancel" hidden style="margin:10px 0 0">Cancel edit</button>
  </div>
  <div class="box"><h2>All courses</h2><div id="list"></div></div>
- <div class="box"><h2>Mock tests &amp; PDF notes</h2><select id="ik"><option value="note">PDF note</option><option value="test">Mock test</option></select><input id="it" placeholder="Title"><input id="ip" type="number" min="0" placeholder="Price in ₹ (0 = free)"><input id="iu" placeholder="PDF link (Google Drive, Anyone with the link)"><input id="idu" type="number" placeholder="Time in minutes (e.g. 30)" hidden><textarea id="iq" rows="8" placeholder="Q: What is 2+2?&#10;A) 3&#10;B) 4&#10;Ans: B&#10;&#10;Q: Next question..." hidden></textarea><button class="btn" id="isave">Save</button><div id="il"></div></div>
+ <div class="box"><h2>Mock tests &amp; PDF notes</h2><select id="ik"><option value="note">PDF note</option><option value="test">Mock test</option><option value="live">Live mock (deleted automatically after 24 hours)</option></select><input id="it" placeholder="Title"><input id="ip" type="number" min="0" placeholder="Price in ₹ (0 = free)"><input id="iv" type="number" min="0" placeholder="Validity in days (0 = lifetime)"><input id="iu" placeholder="PDF link (Google Drive, Anyone with the link)"><input id="idu" type="number" placeholder="Time in minutes (e.g. 30)" hidden><textarea id="iq" rows="8" placeholder="Q: What is 2+2?&#10;A) 3&#10;B) 4&#10;Ans: B&#10;&#10;Q: Next question..." hidden></textarea><button class="btn" id="isave">Save</button><div id="il"></div></div>
  <div class="box" id="lbox" hidden><div class="top"><h2 id="lt">Lessons</h2><button class="sm" id="lclose">Close</button></div><input id="lc" list="chs" placeholder="Chapter name (e.g. Chapter 1: Number System)"><datalist id="chs"></datalist><input id="lti" placeholder="Lesson title"><select id="lty"><option value="video">Video (YouTube link)</option><option value="pdf">PDF or notes link</option><option value="live">Live class (YouTube live link)</option></select><input id="lu" placeholder="Link"><input id="ld" type="datetime-local" hidden><input id="lo" type="number" placeholder="Order (1, 2, 3…)"><label><input type="checkbox" id="lf"> Free preview for everyone</label><button class="btn" id="lsave">Add lesson</button><div id="ll"></div></div>
  <div class="box" id="tbox" hidden><div class="top"><h2 id="tt">Mock tests</h2><button class="sm" id="tclose">Close</button></div><input id="tti" placeholder="Test title"><input id="tdu" type="number" placeholder="Time in minutes (e.g. 30)"><textarea id="tq" rows="10" placeholder="Q: What is 2+2?&#10;A) 3&#10;B) 4&#10;C) 5&#10;D) 6&#10;Ans: B&#10;&#10;Q: Next question..."></textarea><label><input type="checkbox" id="tf"> Free preview for everyone</label><button class="btn" id="tsave">Add test</button><div id="tl"></div></div>
 </div>
@@ -65,12 +66,12 @@ let editId=null,unsub=null,courses={};
 const esc=s=>{const d=document.createElement('div');d.textContent=s??'';return d.innerHTML};
 $('in').onclick=async()=>{$('m').textContent='';try{await signInWithEmailAndPassword(auth,$('e').value.trim(),$('p').value)}catch{$('m').textContent='Wrong email or password.'}};
 $('out').onclick=()=>signOut(auth);
-function reset(){editId=null;['t','d','pr','th'].forEach(i=>$(i).value='');$('pub').checked=true;$('ft').textContent='Add a course';$('save').textContent='Save course';$('cancel').hidden=true}
+function reset(){editId=null;['t','d','pr','va','th'].forEach(i=>$(i).value='');$('pub').checked=true;$('ft').textContent='Add a course';$('save').textContent='Save course';$('cancel').hidden=true}
 $('cancel').onclick=reset;
 $('save').onclick=async()=>{
  if(!$('t').value.trim())return alert('Enter a course title.');
- const data={title:$('t').value.trim(),description:$('d').value.trim(),price:Number($('pr').value)||0,thumbnail:$('th').value.trim(),isPublished:$('pub').checked};
- if(editId)await updateDoc(doc(db,'courses',editId),data);else await addDoc(collection(db,'courses'),{...data,createdAt:serverTimestamp()});
+ const data={title:$('t').value.trim(),description:$('d').value.trim(),price:Number($('pr').value)||0,validityDays:Number($('va').value)||0,thumbnail:$('th').value.trim(),isPublished:$('pub').checked};
+ if(editId)await updateDoc(doc(db,'courses',editId),data);else{const r=await addDoc(collection(db,'courses'),{...data,createdAt:serverTimestamp()});if(data.isPublished)addDoc(collection(db,'notices'),{title:'New course added',body:data.title,courseId:r.id,at:Date.now()})}
  reset();
 };
 $('list').onclick=async e=>{
@@ -79,19 +80,22 @@ $('list').onclick=async e=>{
  if(b.dataset.a==='tog')await updateDoc(doc(db,'courses',id),{isPublished:!c.isPublished});
  if(b.dataset.a==='les')openLessons(id);
  if(b.dataset.a==='tst')openTests(id);
- if(b.dataset.a==='edit'){editId=id;$('t').value=c.title;$('d').value=c.description||'';$('pr').value=c.price||0;$('th').value=c.thumbnail||'';$('pub').checked=!!c.isPublished;$('ft').textContent='Edit course';$('save').textContent='Update course';$('cancel').hidden=false;scrollTo({top:0,behavior:'smooth'})}
+ if(b.dataset.a==='edit'){editId=id;$('t').value=c.title;$('d').value=c.description||'';$('pr').value=c.price||0;$('va').value=c.validityDays||0;$('th').value=c.thumbnail||'';$('pub').checked=!!c.isPublished;$('ft').textContent='Edit course';$('save').textContent='Update course';$('cancel').hidden=false;scrollTo({top:0,behavior:'smooth'})}
 };
-let iun=null;
-$('ik').onchange=()=>{const t=$('ik').value==='test';$('iu').hidden=t;$('idu').hidden=!t;$('iq').hidden=!t};
+let iun=null,nun=null;
+$('nsend').onclick=async()=>{const t=$('nt').value.trim();if(!t)return alert('Enter a title.');await addDoc(collection(db,'notices'),{title:t,body:$('nb').value.trim(),courseId:$('nc').value,at:Date.now()});$('nt').value='';$('nb').value=''};
+$('nl').onclick=async e=>{const b=e.target.closest('[data-nid]');if(b&&confirm('Delete this notification?'))await deleteDoc(doc(db,'notices',b.dataset.nid))};
+$('buyers').onclick=async e=>{const b=e.target.closest('[data-ext]');if(!b)return;const p=pays[b.dataset.ext],d=Number(prompt('Extend by how many days?','30'));if(!d||d<=0)return;const ex=Math.max(p.expiresAt,Date.now())+d*864e5;await updateDoc(doc(db,'users',p.uid,'enrolled',p.courseId),{expiresAt:ex});await updateDoc(doc(db,'payments',b.dataset.ext),{expiresAt:ex})};
+$('ik').onchange=()=>{const t=$('ik').value!=='note';$('iu').hidden=t;$('idu').hidden=!t;$('iq').hidden=!t};
 $('isave').onclick=async()=>{
  const t=$('it').value.trim();if(!t)return alert('Enter a title.');
- const test=$('ik').value==='test',r=doc(collection(db,'items')),meta={kind:$('ik').value,title:t,price:Number($('ip').value)||0,isPublished:true,createdAt:serverTimestamp()};let content;
+ const lv=$('ik').value==='live',test=$('ik').value!=='note',r=doc(collection(db,'items')),meta={kind:test?'test':'note',...(lv?{live:true,expireAt:Date.now()+864e5}:{}),title:t,price:Number($('ip').value)||0,validityDays:Number($('iv').value)||0,isPublished:true,createdAt:serverTimestamp()};let content;
  if(test){const qs=parseQ($('iq').value);const bad=qs.findIndex(q=>!q.q||q.options.length<2||q.options.some(o=>!o)||q.answer<0||q.answer>=q.options.length);
   if(!$('iq').value.trim()||bad>=0)return alert('Question '+(bad+1)+' has a problem. Each question needs 2 or more options and an Ans line.');
   content={questions:qs};meta.count=qs.length;meta.duration=Number($('idu').value)||30}
  else{if(!$('iu').value.trim())return alert('Enter the PDF link.');content={url:$('iu').value.trim()}}
- await setDoc(doc(db,'items',r.id,'content','main'),content);await setDoc(r,meta);
- ['it','ip','iu','idu','iq'].forEach(i=>$(i).value='')};
+ await setDoc(doc(db,'items',r.id,'content','main'),content);await setDoc(r,meta);if(lv)addDoc(collection(db,'notices'),{title:'Live mock test is live',body:t+' · open for 24 hours',at:Date.now()});
+ ['it','ip','iv','iu','idu','iq'].forEach(i=>$(i).value='')};
 $('il').onclick=async e=>{const b=e.target.closest('[data-iid]');if(b&&confirm('Delete this item?')){await deleteDoc(doc(db,'items',b.dataset.iid,'content','main'));await deleteDoc(doc(db,'items',b.dataset.iid))}};
 let tid=null,tun=null;
 $('lty').onchange=()=>{$('ld').hidden=$('lty').value!=='live'};
@@ -113,7 +117,9 @@ $('tl').onclick=async e=>{const b=e.target.closest('[data-tid]');if(b&&confirm('
 let lid=null,lun=null,pays={},punsub=null;
 $('upisave').onclick=async()=>{const v=$('upi').value.trim();if(!v.includes('@'))return alert('Enter a valid UPI ID like name@upi.');await setDoc(doc(db,'settings','payment'),{upiId:v});alert('UPI ID saved.')};
 $('pays').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=pays[b.dataset.p];
- if(b.dataset.a==='ok'){await setDoc(doc(db,'users',p.uid,'enrolled',p.courseId),{courseTitle:p.courseTitle,approvedAt:serverTimestamp()});await updateDoc(doc(db,'payments',b.dataset.p),{status:'approved'})}
+ if(b.dataset.a==='ok'){let days=(courses[p.courseId]||{}).validityDays;if(days===undefined){try{const x=await getDoc(doc(db,'items',p.courseId));if(x.exists())days=x.data().validityDays}catch{}}
+  const ex=days>0?Date.now()+days*864e5:0;
+  await setDoc(doc(db,'users',p.uid,'enrolled',p.courseId),{courseTitle:p.courseTitle,approvedAt:serverTimestamp(),expiresAt:ex});await updateDoc(doc(db,'payments',b.dataset.p),{status:'approved',expiresAt:ex})}
  else if(confirm('Reject this payment?'))await updateDoc(doc(db,'payments',b.dataset.p),{status:'rejected'})};
 function openLessons(id){lid=id;$('lt').textContent='Lessons: '+courses[id].title;$('lbox').hidden=false;$('lbox').scrollIntoView({behavior:'smooth'});if(lun)lun();
  lun=onSnapshot(collection(db,'courses',id,'lessons'),s=>{const a=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(x.order||0)-(y.order||0));
@@ -121,7 +127,7 @@ function openLessons(id){lid=id;$('lt').textContent='Lessons: '+courses[id].titl
   $('ll').innerHTML=a.length?a.map(l=>`<div class="row"><div><b>${esc(l.title)}</b><small>${l.chapter?esc(l.chapter)+' · ':''}${l.type==='pdf'?'PDF':l.type==='live'?'Live':'Video'} · #${l.order||0}${l.isFree?' · Free preview':''}</small></div><button class="sm del" data-lid="${l.id}">Delete</button></div>`).join(''):'<p>No lessons yet.</p>'})}
 $('lclose').onclick=()=>{$('lbox').hidden=true;if(lun){lun();lun=null}};
 $('lsave').onclick=async()=>{if(!$('lti').value.trim()||!$('lu').value.trim())return alert('Enter the lesson title and link.');
- await addDoc(collection(db,'courses',lid,'lessons'),{startsAt:$('lty').value==='live'?$('ld').value:'',chapter:$('lc').value.trim(),title:$('lti').value.trim(),type:$('lty').value,url:$('lu').value.trim(),order:Number($('lo').value)||0,isFree:$('lf').checked});
+ await addDoc(collection(db,'courses',lid,'lessons'),{startsAt:$('lty').value==='live'?$('ld').value:'',chapter:$('lc').value.trim(),title:$('lti').value.trim(),type:$('lty').value,url:$('lu').value.trim(),order:Number($('lo').value)||0,isFree:$('lf').checked});if($('lty').value==='live')addDoc(collection(db,'notices'),{title:'Live class scheduled',body:$('lti').value.trim()+' · '+new Date($('ld').value).toLocaleString(),courseId:lid,at:Date.now()});
  $('lti').value='';$('lu').value='';$('lo').value=(Number($('lo').value)||0)+1;$('lf').checked=false};
 $('ll').onclick=async e=>{const b=e.target.closest('[data-lid]');if(b&&confirm('Delete this lesson?'))await deleteDoc(doc(db,'courses',lid,'lessons',b.dataset.lid))};
 onAuthStateChanged(auth,async u=>{
@@ -130,16 +136,17 @@ onAuthStateChanged(auth,async u=>{
  const s=await getDoc(doc(db,'users',u.uid));
  if(!s.exists()||s.data().role!=='admin'){await signOut(auth);$('m').textContent='This account is not an admin.';return}
  $('login').hidden=true;$('panel').hidden=false;
- if(iun)iun();iun=onSnapshot(collection(db,'items'),s=>{$('il').innerHTML=s.docs.length?s.docs.map(d=>{const t=d.data();return `<div class="row"><div><b>${esc(t.title)}</b><small>${t.kind==='test'?'Mock test':'PDF note'} · ${t.price>0?'₹'+t.price:'Free'}</small></div><button class="sm del" data-iid="${d.id}">Delete</button></div>`}).join(''):'<p>No items yet.</p>'});
+ if(nun)nun();nun=onSnapshot(collection(db,'notices'),s=>{const a=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>y.at-x.at).slice(0,8);$('nl').innerHTML=a.map(n=>`<div class="row"><div><b>${esc(n.title)}</b><small>${esc(n.body||'')} · ${new Date(n.at).toLocaleDateString()}</small></div><button class="sm del" data-nid="${n.id}">Delete</button></div>`).join('')});
+ if(iun)iun();iun=onSnapshot(collection(db,'items'),s=>{s.docs.forEach(d=>{const t=d.data();if(t.expireAt&&t.expireAt<Date.now())deleteDoc(doc(db,'items',d.id,'content','main')).catch(()=>{}).then(()=>deleteDoc(doc(db,'items',d.id))).catch(()=>{})});$('il').innerHTML=s.docs.length?s.docs.map(d=>{const t=d.data();return `<div class="row"><div><b>${esc(t.title)}</b><small>${t.live?'Live mock · ends '+new Date(t.expireAt).toLocaleString():t.kind==='test'?'Mock test':'PDF note'} · ${t.price>0?'₹'+t.price:'Free'}</small></div><button class="sm del" data-iid="${d.id}">Delete</button></div>`}).join(''):'<p>No items yet.</p>'});
  getDoc(doc(db,'settings','payment')).then(s=>{if(s.exists())$('upi').value=s.data().upiId||''}).catch(()=>{});
  if(punsub)punsub();punsub=onSnapshot(collection(db,'payments'),s=>{pays={};s.docs.forEach(d=>pays[d.id]=d.data());const a=s.docs.filter(d=>d.data().status==='pending');
   $('pays').innerHTML=a.length?a.map(d=>{const p=d.data();return `<div class="row"><div><b>${esc(p.courseTitle)} · ₹${p.amount}</b><small>${esc(p.email)} · UTR ${esc(p.utr)}</small></div><div><button class="sm" data-a="ok" data-p="${d.id}">Approve</button><button class="sm del" data-a="no" data-p="${d.id}">Reject</button></div></div>`}).join(''):'<p>No pending payments.</p>';
-  const ap=s.docs.map(d=>d.data()).filter(p=>p.status==='approved'),g={};ap.forEach(p=>(g[p.courseTitle]=g[p.courseTitle]||[]).push(p));
-  $('buyers').innerHTML=ap.length?Object.entries(g).map(([k,a])=>`<p style="margin:14px 0 4px"><b>${esc(k)}</b> · ${a.length} students · ₹${a.reduce((t,p)=>t+(p.amount||0),0)}</p>`+a.map(p=>`<div class="row"><div><b>${esc(p.email)}</b><small>₹${p.amount} · UTR ${esc(p.utr)}${p.createdAt?' · '+p.createdAt.toDate().toLocaleDateString():''}</small></div></div>`).join('')).join(''):'<p>No purchases yet.</p>'});
+  const ap=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.status==='approved'),g={};ap.forEach(p=>(g[p.courseTitle]=g[p.courseTitle]||[]).push(p));
+  $('buyers').innerHTML=ap.length?Object.entries(g).map(([k,a])=>`<p style="margin:14px 0 4px"><b>${esc(k)}</b> · ${a.length} students · ₹${a.reduce((t,p)=>t+(p.amount||0),0)}</p>`+a.map(p=>`<div class="row"><div><b>${esc(p.email)}</b><small>₹${p.amount} · UTR ${esc(p.utr)}${p.createdAt?' · '+p.createdAt.toDate().toLocaleDateString():''} · ${p.expiresAt?'valid till '+new Date(p.expiresAt).toLocaleDateString():'lifetime'}</small></div>${p.expiresAt?`<button class="sm" data-ext="${p.id}">Extend</button>`:''}</div>`).join('')).join(''):'<p>No purchases yet.</p>'});
  unsub=onSnapshot(collection(db,'courses'),snap=>{
-  courses={};snap.docs.forEach(d=>courses[d.id]=d.data());
+  courses={};snap.docs.forEach(d=>courses[d.id]=d.data());$('nc').innerHTML='<option value="">No course link</option>'+snap.docs.map(d=>`<option value="${d.id}">${esc(d.data().title)}</option>`).join('');
   $('list').innerHTML=snap.empty?'<p>No courses yet.</p>':snap.docs.map((d,i)=>{const c=d.data();
-   return `<div class="row" style="animation-delay:${i*60}ms"><div><b>${esc(c.title)}</b><small>${c.price>0?'₹'+c.price:'Free'} · ${c.isPublished?'Visible':'Hidden'}</small></div><div><button class="sm" data-a="tog" data-id="${d.id}">${c.isPublished?'Hide':'Show'}</button><button class="sm" data-a="les" data-id="${d.id}">Lessons</button><button class="sm" data-a="tst" data-id="${d.id}">Tests</button><button class="sm" data-a="edit" data-id="${d.id}">Edit</button><button class="sm del" data-a="del" data-id="${d.id}">Delete</button></div></div>`}).join('');
+   return `<div class="row" style="animation-delay:${i*60}ms"><div><b>${esc(c.title)}</b><small>${c.price>0?'₹'+c.price:'Free'} · ${c.isPublished?'Visible':'Hidden'} · ${c.validityDays>0?c.validityDays+' days':'Lifetime'}</small></div><div><button class="sm" data-a="tog" data-id="${d.id}">${c.isPublished?'Hide':'Show'}</button><button class="sm" data-a="les" data-id="${d.id}">Lessons</button><button class="sm" data-a="tst" data-id="${d.id}">Tests</button><button class="sm" data-a="edit" data-id="${d.id}">Edit</button><button class="sm del" data-a="del" data-id="${d.id}">Delete</button></div></div>`}).join('');
  });
 });
 </script></body></html>

@@ -100,6 +100,13 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
 #bnav button{flex:1;background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:20px;font-size:11px;font-weight:600;transition:background .2s,color .2s}
 #bnav button.on{background:var(--gold);color:var(--ink)}
 .sheet>div{max-width:420px;width:92%;text-align:left;max-height:80vh;overflow:auto}.sheet h3{margin-bottom:12px}.sheet .btn{margin-top:8px}
+.cnt{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#f0553a;color:#fff;font-size:11px;display:grid;place-content:center}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:24px;scrollbar-width:none;margin-bottom:8px;box-shadow:0 12px 30px #14213d33;animation:in .5s}.car::-webkit-scrollbar{display:none}
+.sl{flex:none;width:100%;scroll-snap-align:center;aspect-ratio:16/9;position:relative;overflow:hidden;cursor:pointer}
+.wb{display:flex;align-items:center;justify-content:space-between;padding:22px;background:linear-gradient(135deg,#14213D,#2b45a8);color:#fff}.wb small{opacity:.75}.wb h2{font-size:26px;margin:2px 0}.wb p{opacity:.8;font-size:13px}.wb img{width:96px;height:96px;flex:none}
+.ci{width:100%;height:100%;object-fit:cover;display:block}.cap{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(transparent,#000b);color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.dots{display:flex;justify-content:center;gap:6px;margin-bottom:18px}.dots i{width:7px;height:7px;border-radius:50%;background:#c9cfe0;transition:all .3s}.dots i.on{background:var(--gold);width:18px;border-radius:9px}
+.ns{margin:14px 0 8px;color:var(--mute);font-size:13px}
 @media(min-width:768px){#appView{max-width:760px}.qa{gap:16px}}
 .vp{margin-bottom:14px;border-radius:16px;overflow:hidden;background:#000}
 .vbox{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
@@ -150,7 +157,7 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
 <script type="module">
 import {auth,db} from "./firebase-config.js";
 import {onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {collection,query,where,onSnapshot,getDocs,getDoc,addDoc,updateDoc,arrayUnion,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {collection,query,where,onSnapshot,getDocs,getDoc,addDoc,updateDoc,deleteDoc,arrayUnion,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 let reg=false,unsub=null,cs={},mc={},mi={},eun=null,iun=null,tab='paid',its={},fromHome=false;
 const t0=Date.now();
@@ -171,7 +178,7 @@ $('go').onclick=async()=>{
 $('out').onclick=()=>signOut(auth);
 const price=c=>c.price>0?'₹'+c.price:'Free';
 const cCard=(id,c,i,tag)=>`<div class="course" data-id="${id}" style="animation-delay:${i*90}ms">${c.thumbnail?`<img src="${esc(c.thumbnail)}" alt="" loading="lazy">`:''}<div><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><span class="price">${tag||price(c)}</span></div></div>`;
-const iCard=(id,t,i,tag)=>`<div class="item" data-item="${id}" style="animation-delay:${i*70}ms"><span class="ic">${t.kind==='test'?'📝':'📄'}</span><div><b>${esc(t.title)}</b><small>${t.kind==='test'?(t.count||0)+' questions · '+(t.duration||30)+' min':'PDF notes'}</small></div><span class="price">${tag||price(t)}</span></div>`;
+const iCard=(id,t,i,tag)=>`<div class="item" data-item="${id}" style="animation-delay:${i*70}ms"><span class="ic">${t.kind==='test'?'📝':'📄'}</span><div><b>${esc(t.title)}</b><small>${t.kind==='test'?(t.count||0)+' questions · '+(t.duration||30)+' min'+(t.live&&t.expireAt?' · ends in '+left(t.expireAt):''):'PDF notes'}</small></div><span class="price">${tag||price(t)}</span></div>`;
 function renderHome(){
  let a;
  if(tab==='mine')a=Object.entries(mc).map(([id,c],i)=>cCard(id,c,i,'Unlocked')).concat(Object.entries(mi).map(([id,t],i)=>iCard(id,t,i,'Unlocked')));
@@ -179,7 +186,7 @@ function renderHome(){
  else a=Object.entries(its).filter(([,t])=>t.kind===(tab==='tests'?'test':'note')).map(([id,t],i)=>iCard(id,t,i));
  $('list').innerHTML=a.length?a.join(''):`<p class="empty">${tab==='mine'?'You have not purchased anything yet.':'Nothing here yet. Check back soon.'}</p>`;
 }
-async function loadMine(s){
+async function loadMine(s){en={};s.docs.forEach(d=>en[d.id]=d.data());
  const c={},t={};
  await Promise.all(s.docs.map(async d=>{try{let x=await getDoc(doc(db,'courses',d.id));if(x.exists())c[d.id]=x.data();else{x=await getDoc(doc(db,'items',d.id));if(x.exists())t[d.id]=x.data()}}catch{}}));
  mc=c;mi=t;mReady=true;renderHome();loadAll();draw();
@@ -215,7 +222,7 @@ async function renderBuy(id,c){
  if(st.includes('pending')){box.innerHTML='<h3>Payment under review</h3><p>We have your payment details. The course unlocks as soon as it is approved.</p>';return}
  let upi='';try{upi=(await getDoc(doc(db,'settings','payment'))).data().upiId}catch{}
  if(!upi){box.innerHTML='<p class="lock">Payments are not open yet. Please check back soon.</p>';return}
- box.innerHTML=`<h3>Unlock this course for ₹${c.price}</h3><p>1. Pay ₹${c.price} to UPI ID <b>${esc(upi)}</b></p><a class="btn pay" href="upi://pay?pa=${encodeURIComponent(upi)}&pn=Anirban%20Coaching&am=${c.price}&cu=INR&tn=${encodeURIComponent(c.title)}">Pay ₹${c.price} with a UPI app</a><p>2. Enter the UTR / transaction ID from your payment:</p><input id="utr" placeholder="UTR / transaction ID"><button class="btn" id="paid">I have paid</button>${st.includes('rejected')?'<p style="color:#d62839">Your last payment could not be verified. Check the ID and try again.</p>':''}`;
+ box.innerHTML=`<h3>Unlock this course for ₹${c.price}</h3>${c.validityDays>0?`<p>Validity: ${c.validityDays} days from approval</p>`:''}<p>1. Pay ₹${c.price} to UPI ID <b>${esc(upi)}</b></p><a class="btn pay" href="upi://pay?pa=${encodeURIComponent(upi)}&pn=Anirban%20Coaching&am=${c.price}&cu=INR&tn=${encodeURIComponent(c.title)}">Pay ₹${c.price} with a UPI app</a><p>2. Enter the UTR / transaction ID from your payment:</p><input id="utr" placeholder="UTR / transaction ID"><button class="btn" id="paid">I have paid</button>${st.includes('rejected')?'<p style="color:#d62839">Your last payment could not be verified. Check the ID and try again.</p>':''}`;
  $('paid').onclick=async()=>{const v=$('utr').value.trim();if(v.length<8)return alert('Enter the full transaction ID.');
   await addDoc(collection(db,'payments'),{uid:u.uid,email:u.email,courseId:id,courseTitle:c.title,amount:c.price,utr:v,status:'pending',createdAt:serverTimestamp()});renderBuy(id,c)};
 }
@@ -292,12 +299,12 @@ async function openCourse0(id){
   else{const v=ytId(l.url);if(v)playVideo(v);else $('player').innerHTML='<p class="empty">This video link is not valid.</p>';$('player').scrollIntoView({behavior:'smooth'})}};
 }
 
-const IC={home:'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z|M20 17v4H6.5A2.5 2.5 0 0 1 4 18.5',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2|M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9|M13.7 21a2 2 0 0 1-3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z|M21 21l-4.3-4.3',back:'M19 12H5|M12 19l-7-7 7-7',live:'M3 4h18v12H3z|M8 20h8|M12 16v4|M10 7.5l5 2.5-5 2.5z',video:'M3 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3z|M17 10l5-3v10l-5-3',exam:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z|M14 3v6h6|M8 13h8|M8 17h5',file:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z|M14 3v6h6',clip:'M9 3h6v4H9z|M7 5H5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2|M8 12h8|M8 16h6',chart:'M5 21V10|M12 21V3|M19 21v-7',cam:'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z|M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',play:'M6 4l14 8-14 8z'};
+const IC={home:'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z|M20 17v4H6.5A2.5 2.5 0 0 1 4 18.5',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2|M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9|M13.7 21a2 2 0 0 1-3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z|M21 21l-4.3-4.3',back:'M19 12H5|M12 19l-7-7 7-7',live:'M3 4h18v12H3z|M8 20h8|M12 16v4|M10 7.5l5 2.5-5 2.5z',video:'M3 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3z|M17 10l5-3v10l-5-3',exam:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z|M14 3v6h6|M8 13h8|M8 17h5',file:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z|M14 3v6h6',clip:'M9 3h6v4H9z|M7 5H5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2|M8 12h8|M8 16h6',chart:'M5 21V10|M12 21V3|M19 21v-7',cam:'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z|M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',play:'M6 4l14 8-14 8z',star:'M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z',gift:'M20 12v10H4V12|M2 7h20v5H2z|M12 22V7|M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7z|M12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z',timer:'M12 22a9 9 0 1 0 0-18 9 9 0 0 0 0 18z|M12 8v4l3 2|M9 2h6'};
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n].split('|').map(d=>`<path d="${d}"/>`).join('')}</svg>`;
 $('bnav').innerHTML=[['home','Home'],['mine','My Courses','book'],['profile','Profile','user']].map(([k,l,i])=>`<button data-go="${k}">${ic(i||k,22)}${l}</button>`).join('');
-const QA=[['live','Live Classes','live','a'],['recorded','Recorded Classes','video','b'],['exams','Online Exams','exam','c'],['study','Study Material','file','d'],['series','Test Series','clip','e'],['results','Results','chart','f']];
-const TT={browse:'Explore courses',live:'Live Classes',recorded:'Recorded Classes',exams:'Online Exams',study:'Study Material',series:'Test Series',results:'Results'};
-let un=[],me={},prog={},last=null,results=[],lc={},tc={},page='home',mq='',mf='all',bf='paid',mReady=false,mErr=false;
+const QA=[['live','Live Classes','live','a'],['recorded','Recorded Classes','video','b'],['paid','Paid Courses','star','d'],['free','Free Courses','gift','f'],['pmock','Paid Mock','exam','c'],['lmock','Live Mock','timer','b'],['study','Study Material','file','e'],['series','Test Series','clip','a'],['results','Results','chart','f']];
+const TT={paid:'Paid Courses',free:'Free Courses',live:'Live Classes',recorded:'Recorded Classes',pmock:'Paid Mock Tests',lmock:'Live Mock Tests',study:'Study Material',series:'Test Series',results:'Results'};
+let notices=[],mk='paid',en={},un=[],me={},prog={},last=null,results=[],lc={},tc={},page='home',mq='',mf='all',bf='paid',mReady=false,mErr=false;
 const ea=s=>esc(s).replace(/"/g,'&quot;');
 const cT=id=>(mc[id]||cs[id]||{}).title||'';
 const first=()=>(me.name||(auth.currentUser&&auth.currentUser.email)||'').split(' ')[0];
@@ -306,7 +313,9 @@ const bar=p=>`<div class="pb"><i style="width:${p}%"></i></div>`;
 const thumb=c=>c.thumbnail?`<img src="${ea(c.thumbnail)}" alt="" loading="lazy">`:`<div class="ph">${ic('book',34)}</div>`;
 const avatar=()=>me.photo?`<img class="avi" src="${me.photo}" alt="">`:`<span class="avi">${esc((me.name||'S')[0].toUpperCase())}</span>`;
 function pct(id){const L=(lc[id]||[]).filter(l=>l.type!=='live');const d=((prog[id]||{}).done||[]).filter(x=>L.some(l=>l.id===x)).length;return L.length?Math.round(d/L.length*100):0}
-const mcard=(id,c,own)=>{const p=pct(id);return `<div class="mc" data-open="${id}"><div class="mt">${thumb(c)}</div><div class="mb"><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p>${own?bar(p)+`<small>${p}% complete</small>`:`<span class="price">${mc[id]?'Unlocked':price(c)}</span>`}<br><button class="go">${own?'Continue learning':'View course'}</button></div></div>`};
+const isExp=id=>{const e=(en[id]||{}).expiresAt;return !!e&&e<Date.now()};
+const vl=id=>{const e=(en[id]||{}).expiresAt;return e?`<br><small class="${e<Date.now()?'rd':''}">${e<Date.now()?'Expired on ':'Valid till '}${new Date(e).toLocaleDateString([],{dateStyle:'medium'})}</small>`:''};
+const mcard=(id,c,own)=>{const p=pct(id);return `<div class="mc" data-open="${id}"><div class="mt">${thumb(c)}</div><div class="mb"><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p>${own?bar(p)+`<small>${p}% complete</small>${vl(id)}`:`<span class="price">${mc[id]?'Unlocked':price(c)}</span>`}<br><button class="go">${own?(isExp(id)?'Renew access':'Continue learning'):'View course'}</button></div></div>`};
 const resRow=r=>{const p=Math.round(r.score/r.total*100);return `<div class="row2"><span class="lv ${p>=60?'ok':'bad'}">${ic('chart')}</span><div><b>${esc(r.title)}</b><small>Completed · ${dF(r.at)}</small></div><b class="${p>=60?'gr':'rd'}">${p}%</b></div>`};
 async function lessonsOf(id){if(lc[id])return lc[id];const col=collection(db,'courses',id,'lessons');let s;try{s=await getDocs(col)}catch{try{s=await getDocs(query(col,where('isFree','==',true)))}catch{s=null}}return lc[id]=s?s.docs.map(d=>({id:d.id,...d.data()})):[]}
 const open_ids=()=>[...Object.keys(mc),...Object.keys(cs).filter(k=>!(cs[k].price>0))];
@@ -316,27 +325,28 @@ const liveRow=l=>`<div class="row2" data-open="${l.cid}" data-focus="${l.id}"><s
 function homePage(){
  const mine=Object.entries(mc),up=lives(false),ex=Object.entries(cs).filter(([id])=>!mc[id]),h=new Date().getHours();
  const hs=a=>`<div class="hs">${a.map(([id,c])=>`<div class="hc" data-open="${id}"><div class="mt">${thumb(c)}</div><b>${esc(c.title)}</b>${mc[id]?bar(pct(id))+`<small>${pct(id)}% complete</small>`:`<span class="price">${price(c)}</span>`}</div>`).join('')}</div>`;
- return `<div class="hd"><div><small>${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}</small><h1>Hello, ${esc(first()||'Student')} 👋</h1></div><div class="hr"><button class="ib" data-act="notif" aria-label="Notifications">${ic('bell')}${up.some(l=>Date.parse(l.startsAt)-Date.now()<864e5)?'<b class="dot"></b>':''}</button><button class="ib av" data-go="profile" aria-label="Profile">${avatar()}</button></div></div>
- <div class="banner"><div><small>Welcome to</small><h2>Anirban Coaching</h2><p>Learn. Practice. Succeed.</p><button class="bb" data-go="browse">Explore courses</button></div><img src="icon.svg" alt=""></div>
+ return `<div class="hd"><div><small>${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}</small><h1>Hello, ${esc(first()||'Student')} 👋</h1></div><div class="hr"><button class="ib" data-act="notif" aria-label="Notifications">${ic('bell')}${unread()?`<b class="cnt">${unread()>9?'9+':unread()}</b>`:''}</button><button class="ib av" data-go="profile" aria-label="Profile">${avatar()}</button></div></div>
+ ${carousel()}
  <div class="qa">${QA.map(([k,l,i,c],n)=>`<button class="c${c}" data-go="${k}" style="animation-delay:${n*60}ms"><span>${ic(i,26)}</span>${l}</button>`).join('')}</div>
  ${last&&(mc[last.courseId]||cs[last.courseId])?`<h3 class="sec">Continue learning</h3><div class="cl" data-open="${last.courseId}" data-focus="${last.lessonId}"><div><small>${esc(last.courseTitle)}</small><b>${esc(last.lessonTitle)}</b>${bar(pct(last.courseId))}<small>${pct(last.courseId)}% complete</small></div><span class="rs">${ic('play',18)}</span></div>`:''}
  ${mine.length?`<div class="sh"><h3 class="sec">My courses</h3><button data-go="mine">See all</button></div>${hs(mine.slice(0,6))}`:''}
  ${up.length?`<h3 class="sec">Upcoming live classes</h3>${up.slice(0,3).map(liveRow).join('')}`:''}
  <h3 class="sec">Recent activity</h3>${results.length?results.slice(0,3).map(resRow).join(''):'<p class="empty sm">Your test results will appear here.</p>'}
- ${ex.length?`<div class="sh"><h3 class="sec">Explore courses</h3><button data-go="browse">See all</button></div>${hs(ex.slice(0,6))}`:''}`;
+ ${(a=>a.length?`<div class="sh"><h3 class="sec">Paid Courses</h3><button data-go="paid">See all</button></div>${hs(a.slice(0,6))}`:'')(ex.filter(([,c])=>c.price>0))}
+ ${(a=>a.length?`<div class="sh"><h3 class="sec">Free Courses</h3><button data-go="free">See all</button></div>${hs(a.slice(0,6))}`:'')(ex.filter(([,c])=>!(c.price>0)))}`;
 }
 function minePage(){return `<h1 class="pt">My courses</h1><div class="sb">${ic('search',18)}<input id="mq" placeholder="Search my courses" value="${ea(mq)}"></div><div class="chips">${[['all','All'],['prog','In progress'],['done','Completed'],['other','Tests & PDFs']].map(([k,l])=>`<button data-f="${k}" class="${mf===k?'on':''}">${l}</button>`).join('')}</div><div id="mlist"></div>`}
 function mineList(){const L=$('mlist');if(!L)return;$('mq').oninput=e=>{mq=e.target.value;mineList()};
  if(!mReady){L.innerHTML='<p class="empty">Loading…</p>';return}
  if(mErr){L.innerHTML='<p class="empty">Could not load your courses. Check your internet and try again.</p>';return}
- const q=mq.toLowerCase();let c=Object.entries(mc).filter(([,x])=>x.title.toLowerCase().includes(q)),t=Object.entries(mi).filter(([,x])=>x.title.toLowerCase().includes(q));
+ const q=mq.toLowerCase();let c=Object.entries(mc).filter(([,x])=>x.title.toLowerCase().includes(q)),t=Object.entries(mi).filter(([,x])=>x.title.toLowerCase().includes(q)&&alive(x));
  if(mf==='prog')c=c.filter(([id])=>pct(id)>0&&pct(id)<100);if(mf==='done')c=c.filter(([id])=>pct(id)>=100);if(mf==='other')c=[];if(mf==='prog'||mf==='done')t=[];
- const h=c.map(([id,x])=>mcard(id,x,true)).join('')+t.map(([id,x],i)=>iCard(id,x,i,'Unlocked')).join('');
+ const h=c.map(([id,x])=>mcard(id,x,true)).join('')+t.map(([id,x],i)=>iCard(id,x,i,isExp(id)?'Expired':'Unlocked')).join('');
  L.innerHTML=h||`<p class="empty">${Object.keys(mc).length+Object.keys(mi).length?'No matching courses.':'You have not purchased any course yet.'}</p>`}
-function browsePage(){const a=Object.entries(cs).filter(([,c])=>bf==='paid'?c.price>0:!(c.price>0));return `<div class="chips"><button data-act="bp" class="${bf==='paid'?'on':''}">Paid courses</button><button data-act="bf" class="${bf==='free'?'on':''}">Free courses</button></div>${a.map(([id,c])=>mcard(id,c,false)).join('')||'<p class="empty">No courses here yet.</p>'}`}
+function coursesPage(paid){const a=Object.entries(cs).filter(([,c])=>paid?c.price>0:!(c.price>0));return a.map(([id,c])=>mcard(id,c,false)).join('')||'<p class="empty">No courses here yet.</p>'}
 function livePage(){const u=lives(false),p=lives(true);return (u.length?'<h3 class="sec">Upcoming</h3>'+u.map(liveRow).join(''):'<p class="empty">No upcoming live classes.</p>')+(p.length?'<h3 class="sec">Earlier</h3>'+p.slice(0,15).map(liveRow).join(''):'')}
 function recPage(){const a=[];Object.entries(lc).forEach(([id,ls])=>ls.forEach(l=>{if(l.type!=='live'&&l.type!=='pdf')a.push({...l,cid:id})}));return a.length?a.map(l=>`<div class="row2" data-open="${l.cid}" data-focus="${l.id}"><span class="lv">${ic('video')}</span><div><b>${esc(l.title)}</b><small>${esc(cT(l.cid))}${l.chapter?' · '+esc(l.chapter):''}</small></div></div>`).join(''):'<p class="empty">No recorded classes available yet.</p>'}
-function itemsPage(kind){const a=Object.entries({...its,...mi}).filter(([,t])=>t.kind===kind);return a.map(([id,t],i)=>iCard(id,t,i,mi[id]?'Unlocked':undefined)).join('')||'<p class="empty">Nothing here yet. Check back soon.</p>'}
+function itemsPage(kind){const a=Object.entries({...its,...mi}).filter(([,t])=>t.kind===kind&&alive(t));return a.map(([id,t],i)=>iCard(id,t,i,mi[id]?(isExp(id)?'Expired':'Unlocked'):undefined)).join('')||'<p class="empty">Nothing here yet. Check back soon.</p>'}
 function seriesPage(){return '<div id="slist"><p class="empty">Loading…</p></div>'}
 async function loadSeries(){
  const all=await Promise.all(open_ids().map(async id=>{if(tc[id])return tc[id];const col=collection(db,'courses',id,'tests');let s;try{s=await getDocs(col)}catch{try{s=await getDocs(query(col,where('isFree','==',true)))}catch{s=null}}return tc[id]=s?s.docs.map(d=>({...d.data(),cid:id})):[]}));
@@ -351,12 +361,28 @@ async function saveProfile(){const v={};['name','phone','state','district','pin'
  if(!v.name)return alert('Enter your name.');if(v.pin&&!/^\d{6}$/.test(v.pin))return alert('PIN code must be 6 digits.');
  try{await updateDoc(doc(db,'users',auth.currentUser.uid),v);Object.assign(me,v);draw()}catch{alert('Could not save. Check your internet and try again.')}}
 async function setPhoto(f){try{const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=URL.createObjectURL(f)});const c=document.createElement('canvas');c.width=c.height=192;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,192,192);const p=c.toDataURL('image/jpeg',.8);await updateDoc(doc(db,'users',auth.currentUser.uid),{photo:p});me.photo=p;draw()}catch{alert('Could not update the photo. Try another image.')}}
+const alive=t=>!t.expireAt||t.expireAt>Date.now();
+const left=t=>{const m=Math.max(0,Math.floor((t-Date.now())/6e4));return Math.floor(m/60)+'h '+m%60+'m'};
+const unread=()=>notices.filter(n=>n.at>(me.seenNotices||0)).length;
+async function sweep(id){try{await deleteDoc(doc(db,'items',id,'content','main'));await deleteDoc(doc(db,'items',id))}catch{}}
+function mockPage(){const a=Object.entries({...its,...mi}).filter(([,t])=>t.kind==='test'&&!t.live&&(mk==='paid'?t.price>0:!(t.price>0)));return `<div class="chips"><button data-act="mkp" class="${mk==='paid'?'on':''}">Paid mock</button><button data-act="mkf" class="${mk==='free'?'on':''}">Free mock</button></div>`+(a.map(([id,t],i)=>iCard(id,t,i,mi[id]?(isExp(id)?'Expired':'Unlocked'):undefined)).join('')||'<p class="empty">No mock tests here yet.</p>')}
+function lmockPage(){const a=Object.entries({...its,...mi}).filter(([,t])=>t.live&&alive(t)).sort((x,y)=>x[1].expireAt-y[1].expireAt);return '<p class="empty sm">Live mocks stay open for 24 hours, then they are removed automatically.</p>'+(a.map(([id,t],i)=>iCard(id,t,i,mi[id]?'Unlocked':undefined)).join('')||'<p class="empty">No live mock is running right now. Check back soon.</p>')}
+function carousel(){const s=Object.entries(cs).filter(([,c])=>c.thumbnail).slice(0,8);
+ const sl=[`<div class="sl wb" data-go="paid"><div><small>Welcome to</small><h2>Anirban Coaching</h2><p>Learn. Practice. Succeed.</p></div><img src="icon.svg" alt=""></div>`,...s.map(([id,c])=>`<div class="sl" data-open="${id}"><img class="ci" src="${ea(c.thumbnail)}" alt=""><div class="cap"><b>${esc(c.title)}</b><span class="price">${price(c)}</span></div></div>`)];
+ return `<div class="car">${sl.join('')}</div><div class="dots">${sl.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`}
+setInterval(()=>{const c=document.querySelector('.car');if(!c||c.children.length<2)return;const n=Math.round(c.scrollLeft/c.clientWidth);c.scrollTo({left:((n+1)%c.children.length)*c.clientWidth,behavior:'smooth'})},4000);
+document.addEventListener('scroll',e=>{const c=e.target;if(c.classList&&c.classList.contains('car')){const n=Math.round(c.scrollLeft/c.clientWidth);c.nextElementSibling.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i===n))}},true);
 async function notif(){let ps=[];try{ps=(await getDocs(query(collection(db,'payments'),where('uid','==',auth.currentUser.uid)))).docs.map(d=>d.data())}catch{}
- const it=[...lives(false).slice(0,3).map(l=>`<div class="row2"><span class="lv">${ic('live',20)}</span><div><b>Live: ${esc(l.title)}</b><small>${dF(l.startsAt)}</small></div></div>`),...ps.map(p=>`<div class="row2"><span class="lv ${p.status==='approved'?'ok':p.status==='rejected'?'bad':''}">${ic('bell',20)}</span><div><b>${esc(p.courseTitle)}</b><small>${p.status==='approved'?'Payment approved. Course unlocked.':p.status==='rejected'?'Payment could not be verified.':'Payment is under review.'}</small></div></div>`)];
- const w=document.createElement('div');w.className='wel sheet';w.innerHTML=`<div><h3>Notifications</h3>${it.join('')||'<p class="empty sm">No notifications.</p>'}<button class="btn">Close</button></div>`;w.onclick=e=>{if(e.target===w||e.target.closest('.btn'))w.remove()};document.body.appendChild(w)}
-function act(a){if(a==='notif')notif();else if(a==='photo')$('pf').click();else if(a==='logout')signOut(auth);else if(a==='edit')$('pdv').innerHTML=pedit();else if(a==='cancel')draw();else if(a==='save')saveProfile();else if(a==='bp'){bf='paid';draw()}else if(a==='bf'){bf='free';draw()}}
+ const sec=(t,a)=>a.length?`<h4 class="ns">${t}</h4>`+a.join(''):'';
+ const nr=notices.map(n=>`<div class="row2"${n.courseId?` data-nc="${n.courseId}"`:''}><span class="lv">${ic('bell',20)}</span><div><b>${esc(n.title)}</b><small>${esc(n.body||'')}${n.body?' · ':''}${dF(n.at)}</small></div></div>`);
+ const lr=lives(false).slice(0,3).map(l=>`<div class="row2" data-nc="${l.cid}" data-nf="${l.id}"><span class="lv">${ic('live',20)}</span><div><b>Live: ${esc(l.title)}</b><small>${esc(l.ctitle)} · ${dF(l.startsAt)}</small></div></div>`);
+ const pr=ps.map(p=>`<div class="row2"><span class="lv ${p.status==='approved'?'ok':p.status==='rejected'?'bad':''}">${ic('bell',20)}</span><div><b>${esc(p.courseTitle)}</b><small>${p.status==='approved'?'Payment approved. Course unlocked.':p.status==='rejected'?'Payment could not be verified.':'Payment is under review.'}</small></div></div>`);
+ const w=document.createElement('div');w.className='wel sheet';w.innerHTML=`<div><h3>Notifications</h3>${sec('Announcements',nr)}${sec('Live classes',lr)}${sec('Payments',pr)}${nr.length+lr.length+pr.length?'':'<p class="empty sm">No notifications yet.</p>'}<button class="btn">Close</button></div>`;
+ w.onclick=e=>{const r=e.target.closest('[data-nc]');if(r){w.remove();openCourse(r.dataset.nc,r.dataset.nf)}else if(e.target===w||e.target.closest('.btn'))w.remove()};document.body.appendChild(w);
+ me.seenNotices=Date.now();updateDoc(doc(db,'users',auth.currentUser.uid),{seenNotices:me.seenNotices}).catch(()=>{});draw()}
+function act(a){if(a==='notif')notif();else if(a==='photo')$('pf').click();else if(a==='logout')signOut(auth);else if(a==='edit')$('pdv').innerHTML=pedit();else if(a==='cancel')draw();else if(a==='save')saveProfile();else if(a==='bp'){bf='paid';draw()}else if(a==='bf'){bf='free';draw()}else if(a==='mkp'){mk='paid';draw()}else if(a==='mkf'){mk='free';draw()}}
 function draw(){if($('appView').hidden||!auth.currentUser)return;
- const S={home:homePage,mine:minePage,profile:profilePage,browse:browsePage,live:livePage,recorded:recPage,exams:()=>itemsPage('test'),study:()=>itemsPage('note'),series:seriesPage,results:resPage},sub=!['home','mine','profile'].includes(page);
+ const S={home:homePage,mine:minePage,profile:profilePage,paid:()=>coursesPage(true),free:()=>coursesPage(false),pmock:mockPage,lmock:lmockPage,live:livePage,recorded:recPage,study:()=>itemsPage('note'),series:seriesPage,results:resPage},sub=!['home','mine','profile'].includes(page);
  $('screen').innerHTML=(sub?`<div class="ph-head"><button class="ib" data-go="home" aria-label="Back">${ic('back')}</button><h2>${TT[page]}</h2></div>`:'')+(S[page]||homePage)();
  document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.go===(sub?'home':page)));
  if(page==='mine')mineList();if(page==='series')loadSeries();if(page==='profile'&&$('pf'))$('pf').onchange=e=>e.target.files[0]&&setPhoto(e.target.files[0])}
@@ -367,11 +393,12 @@ new MutationObserver(()=>{$('bnav').hidden=$('appView').hidden;if(!$('appView').
 async function openCourse(id,focus){await openCourse0(id);if(!focus)return;const L=(await lessonsOf(id)).slice().sort((a,b)=>(a.order||0)-(b.order||0)),i=L.findIndex(l=>l.id===focus),b=document.querySelector('#lessons .lesson[data-i="'+i+'"]');if(b){const d=b.closest('details');if(d)d.open=true;b.click()}}
 function markDone(id,c,l){const u=auth.currentUser;if(!u)return;setDoc(doc(db,'users',u.uid,'progress',id),{done:arrayUnion(l.id)},{merge:true}).catch(()=>{});setDoc(doc(db,'users',u.uid,'progress','_last'),{courseId:id,courseTitle:c.title,lessonId:l.id,lessonTitle:l.title,at:Date.now()}).catch(()=>{})}
 function saveResult(title,score,total){const u=auth.currentUser;if(u)addDoc(collection(db,'users',u.uid,'results'),{title,score,total,at:Date.now()}).catch(()=>{})}
-function stopData(){un.forEach(f=>f());un=[];me={};prog={};last=null;results=[];lc={};tc={};mReady=false;mErr=false}
+function stopData(){un.forEach(f=>f());un=[];me={};notices=[];prog={};last=null;results=[];lc={};tc={};mReady=false;mErr=false}
 function startData(u){stopData();page='home';
  getDoc(doc(db,'users',u.uid)).then(s=>{me=s.data()||{};draw()}).catch(()=>{});
  un.push(onSnapshot(collection(db,'users',u.uid,'progress'),s=>{prog={};last=null;s.docs.forEach(d=>d.id==='_last'?last=d.data():prog[d.id]=d.data());draw()},()=>{}));
- un.push(onSnapshot(collection(db,'users',u.uid,'results'),s=>{results=s.docs.map(d=>d.data()).sort((a,b)=>b.at-a.at);draw()},()=>{}))}
+ un.push(onSnapshot(collection(db,'users',u.uid,'results'),s=>{results=s.docs.map(d=>d.data()).sort((a,b)=>b.at-a.at);draw()},()=>{}));
+ un.push(onSnapshot(collection(db,'notices'),s=>{notices=s.docs.map(d=>d.data()).sort((a,b)=>b.at-a.at).slice(0,30);draw()},()=>{}))}
 
 onAuthStateChanged(auth,u=>{
  const show=()=>{
@@ -382,7 +409,7 @@ onAuthStateChanged(auth,u=>{
  if(unsub){unsub();unsub=null}if(iun){iun();iun=null}if(eun){eun();eun=null}mc={};mi={};
  if(u)startData(u);else stopData();
  if(u)eun=onSnapshot(collection(db,'users',u.uid,'enrolled'),loadMine,()=>{mErr=true;mReady=true;draw()});
- if(u)iun=onSnapshot(query(collection(db,'items'),where('isPublished','==',true)),s=>{its={};s.docs.forEach(d=>its[d.id]=d.data());renderHome()},()=>{});
+ if(u)iun=onSnapshot(query(collection(db,'items'),where('isPublished','==',true)),s=>{its={};s.docs.forEach(d=>{its[d.id]=d.data();if(its[d.id].expireAt&&its[d.id].expireAt<=Date.now())sweep(d.id)});renderHome();draw()},()=>{});
  if(u)unsub=onSnapshot(query(collection(db,'courses'),where('isPublished','==',true)),render,()=>{$('list').innerHTML='<p class="empty">Could not load courses. Check your internet.</p>'});
 });
 </script></body></html>
