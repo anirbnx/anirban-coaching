@@ -59,6 +59,10 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
 .q{background:var(--card);padding:16px;border-radius:16px;margin-bottom:12px}.q b{display:block;margin-bottom:10px}
 .opt{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;border-radius:12px;background:var(--bg);color:var(--tx);border:2px solid transparent}
 .opt.sel{border-color:var(--gold)}.opt.ok{background:#1b8a4a33;border-color:#1b8a4a}.opt.bad{background:#d6283933;border-color:#d62839}
+#testView,#player{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.wm{position:absolute;inset:0;pointer-events:none;z-index:3;background-repeat:repeat}#twm{position:fixed;z-index:30}
+.warn{color:#d62839;font-size:14px;margin:6px 0}
+.tbar button{background:var(--card);color:var(--tx);padding:6px 12px;border-radius:10px;font-size:13px}
 .tbar{position:sticky;top:0;background:var(--bg);padding:10px 0;display:flex;justify-content:space-between;font-weight:700;z-index:2}
 .vp{margin-bottom:14px;border-radius:16px;overflow:hidden;background:#000}
 .vbox{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
@@ -102,7 +106,7 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
  <div id="list"></div>
 </div>
 <div class="wrap" id="detailView" hidden><button class="back" id="back">← Back</button><h1 id="dTitle"></h1><p id="dDesc"></p><div id="player"></div><div id="buy" class="buy" hidden></div><div id="lessons"></div><div id="tests"></div></div>
-<div class="wrap" id="testView" hidden><button class="back" id="tback">← Back to course</button><div class="tbar"><span id="tTitle"></span><span id="tTimer"></span></div><div id="tBody"></div></div>
+<div class="wrap" id="testView" hidden><button class="back" id="tback">← Back to course</button><div class="tbar"><span id="tTitle"></span><button id="tlang" hidden></button><span id="tTimer"></span></div><div id="twarn" class="warn"></div><div id="tBody"></div><div class="wm" id="twm"></div></div>
 <div class="wrap" id="profileView" hidden><button class="back" id="pback">← Back</button><div class="pcard"><div class="av" id="pav"></div><h2 id="pn"></h2><p id="pm"></p></div><div id="pdet"></div><h3 class="chap">My purchases</h3><div id="pbuy"></div><button class="btn" id="out" style="margin-top:18px">Log out</button></div>
 <script type="module">
 import {auth,db} from "./firebase-config.js";
@@ -173,8 +177,9 @@ const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function loadYT(){return ytReady||(ytReady=new Promise(r=>{if(window.YT&&YT.Player)return r();const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);window.onYouTubeIframeAPIReady=r}))}
 async function playVideo(v){
  await loadYT();clearInterval(vint);yt=null;
- $('player').innerHTML='<div class="vp"><div class="vbox"><div id="yt"></div><div class="shield" id="vs"></div></div><div class="vc"><button id="vpp">▶</button><input type="range" id="vsk" min="0" max="1000" value="0"><span id="vt">0:00</span><button id="vsp">1x</button><button id="vfs">⛶</button></div></div>';
+ $('player').innerHTML='<div class="vp"><div class="vbox"><div id="yt"></div><div class="shield" id="vs"></div><div class="wm" id="vwm"></div></div><div class="vc"><button id="vpp">▶</button><input type="range" id="vsk" min="0" max="1000" value="0"><span id="vt">0:00</span><button id="vsp">1x</button><button id="vfs">⛶</button></div></div>';
  yt=new YT.Player('yt',{videoId:v,host:'https://www.youtube-nocookie.com',playerVars:{controls:0,disablekb:1,modestbranding:1,rel:0,iv_load_policy:3,fs:0,playsinline:1},events:{onStateChange:e=>{$('vpp').textContent=e.data===1?'⏸':'▶'}}});
+ $('vwm').style.backgroundImage=wmImg();
  const pp=()=>yt.getPlayerState()===1?yt.pauseVideo():yt.playVideo();
  $('vpp').onclick=pp;$('vs').onclick=pp;
  $('vsk').oninput=()=>yt.seekTo(yt.getDuration()*$('vsk').value/1000,true);
@@ -192,21 +197,30 @@ async function loadTests(id){
  $('tests').innerHTML=tl.length?'<h3 class="chap">📝 Mock tests</h3>'+tl.map((t,i)=>`<button class="lesson" data-t="${i}"><span>📝</span><div>${esc(t.title)}<small style="display:block;color:var(--mute)">${t.questions.length} questions · ${t.duration} min</small></div>${t.isFree?'<em>Free</em>':''}</button>`).join(''):'';
 }
 $('tests').onclick=e=>{const b=e.target.closest('[data-t]');if(b){fromHome=false;startTest(tl[b.dataset.t])}};
+let tvh=null;
+const wmImg=()=>{const e=(auth.currentUser.email||'').replace(/[<>&]/g,'');const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="260" height="170"><text x="10" y="95" transform="rotate(-25 130 85)" fill="rgba(140,140,140,0.4)" font-size="15" font-family="sans-serif">${e}</text></svg>`;return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`};
+['contextmenu','copy','cut','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#testView,#player'))e.preventDefault()}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&yt)try{yt.pauseVideo()}catch{}});
 function startTest(t){
  $('detailView').hidden=true;$('testView').hidden=false;scrollTo(0,0);
- const n=t.questions.length,ans=Array(n).fill(-1);let left=(t.duration||30)*60,done=false;
- $('tTitle').textContent=t.title;
- $('tBody').innerHTML=t.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<button class="opt" data-i="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div>`).join('')+'<button class="btn" id="tsub">Submit test</button>';
- const finish=()=>{if(done)return;done=true;clearInterval(tmr);let ok=0;
-  t.questions.forEach((q,i)=>{if(ans[i]===q.answer)ok++;document.querySelectorAll(`.opt[data-i="${i}"]`).forEach(b=>{const j=+b.dataset.j;b.classList.toggle('ok',j===q.answer);b.classList.toggle('bad',j===ans[i]&&j!==q.answer)})});
-  const sk=ans.filter(a=>a<0).length;$('tsub').remove();$('tTimer').textContent='Done';
-  $('tBody').insertAdjacentHTML('afterbegin',`<div class="q" style="text-align:center"><h2>${ok} / ${n}</h2><p>${Math.round(ok/n*100)}% correct · ${n-ok-sk} wrong · ${sk} skipped</p></div>`);scrollTo(0,0)};
- const tick=()=>{const m=Math.floor(left/60),s=left%60;$('tTimer').textContent='⏱ '+m+':'+String(s).padStart(2,'0');if(left--<=0)finish()};
+ const n=t.questions.length,ans=Array(n).fill(-1),bi=t.questions.some(q=>q.q2);let left=(t.duration||30)*60,done=false,lang=0,viol=0,res='';
+ $('tTitle').textContent=t.title;$('twm').style.backgroundImage=wmImg();$('twarn').textContent='';
+ $('tlang').hidden=!bi;$('tlang').textContent='🌐 Translate';
+ const T=(x,y)=>lang&&y?y:x;
+ const draw=()=>{$('tBody').innerHTML=res+t.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(T(q.q,q.q2))}</b>${q.options.map((o,j)=>`<button class="opt${done?(j===q.answer?' ok':j===ans[i]?' bad':''):ans[i]===j?' sel':''}" data-i="${i}" data-j="${j}">${esc(T(o,(q.options2||[])[j]))}</button>`).join('')}</div>`).join('')+(done?'':'<button class="btn" id="tsub">Submit test</button>');
+  if(!done)$('tsub').onclick=()=>{if(confirm('Submit the test now?'))finish()}};
+ const finish=why=>{if(done)return;done=true;clearInterval(tmr);document.removeEventListener('visibilitychange',tvh);
+  let ok=0;t.questions.forEach((q,i)=>{if(ans[i]===q.answer)ok++});const sk=ans.filter(a=>a<0).length;
+  res=`<div class="q" style="text-align:center"><h2>${ok} / ${n}</h2><p>${Math.round(ok/n*100)}% correct · ${n-ok-sk} wrong · ${sk} skipped</p>${why?`<p style="color:#d62839">${why}</p>`:''}</div>`;
+  $('tTimer').textContent='Done';$('twarn').textContent='';draw();scrollTo(0,0)};
+ tvh=()=>{if(done||!document.hidden)return;viol++;if(viol>=3)finish('Auto-submitted: you left the test screen 3 times.');else $('twarn').textContent='⚠ Warning '+viol+'/3: do not leave the test screen. At 3 the test is submitted automatically.'};
+ document.addEventListener('visibilitychange',tvh);
+ const tick=()=>{const m=Math.floor(left/60),s=left%60;$('tTimer').textContent='⏱ '+m+':'+String(s).padStart(2,'0');if(left--<=0)finish('Time is up.')};
  $('tBody').onclick=e=>{const b=e.target.closest('.opt');if(!b||done)return;ans[+b.dataset.i]=+b.dataset.j;b.parentElement.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b))};
- $('tsub').onclick=()=>{if(confirm('Submit the test now?'))finish()};
- clearInterval(tmr);tick();tmr=setInterval(tick,1000);
+ $('tlang').onclick=()=>{lang=1-lang;$('tlang').textContent=lang?'🌐 Original':'🌐 Translate';draw()};
+ draw();clearInterval(tmr);tick();tmr=setInterval(tick,1000);
 }
-$('tback').onclick=()=>{clearInterval(tmr);$('testView').hidden=true;(fromHome?$('appView'):$('detailView')).hidden=false};
+$('tback').onclick=()=>{clearInterval(tmr);document.removeEventListener('visibilitychange',tvh);$('testView').hidden=true;(fromHome?$('appView'):$('detailView')).hidden=false};
 function chapters(ls){
  const m=new Map();ls.forEach((l,i)=>{if(l.type==='live')return;const k=l.chapter||'Other';if(!m.has(k))m.set(k,[]);m.get(k).push([l,i])});
  const row=([l,i])=>`<button class="lesson" data-i="${i}"><span>${l.type==='pdf'?'📄':'▶'}</span>${esc(l.title)}${l.isFree?'<em>Free</em>':''}</button>`;

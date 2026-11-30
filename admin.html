@@ -97,9 +97,9 @@ $('lty').onchange=()=>{$('ld').hidden=$('lty').value!=='live'};
 function openTests(id){tid=id;$('tt').textContent='Mock tests: '+courses[id].title;$('tbox').hidden=false;$('tbox').scrollIntoView({behavior:'smooth'});if(tun)tun();
  tun=onSnapshot(collection(db,'courses',id,'tests'),s=>{$('tl').innerHTML=s.docs.length?s.docs.map(d=>{const t=d.data();return `<div class="row"><div><b>${esc(t.title)}</b><small>${t.questions.length} questions · ${t.duration} min${t.isFree?' · Free preview':''}</small></div><button class="sm del" data-tid="${d.id}">Delete</button></div>`}).join(''):'<p>No tests yet.</p>'})}
 function parseQ(txt){return txt.trim().split(/\n\s*\n/).map(b=>{const L=b.trim().split('\n').map(x=>x.trim()).filter(Boolean);
- const q=(L[0]||'').replace(/^Q[:.)]?\s*/i,'');const opts=[];let ans=-1;
- L.slice(1).forEach(x=>{const m=x.match(/^([A-D])[).:]\s*(.+)$/i);if(m)opts[m[1].toUpperCase().charCodeAt(0)-65]=m[2];const a=x.match(/^Ans(?:wer)?[:.]?\s*([A-D])/i);if(a)ans=a[1].toUpperCase().charCodeAt(0)-65});
- return {q,options:Array.from(opts),answer:ans}})}
+ const sp=s=>s.split('||').map(z=>z.trim());const [q,q2]=sp((L[0]||'').replace(/^Q[:.)]?\s*/i,''));const opts=[],o2=[];let ans=-1;
+ L.slice(1).forEach(x=>{const m=x.match(/^([A-D])[).:]\s*(.+)$/i);if(m){const k=m[1].toUpperCase().charCodeAt(0)-65,p=sp(m[2]);opts[k]=p[0];o2[k]=p[1]||''}const a=x.match(/^Ans(?:wer)?[:.]?\s*([A-D])/i);if(a)ans=a[1].toUpperCase().charCodeAt(0)-65});
+ return {q,options:Array.from(opts),answer:ans,...(q2?{q2,options2:Array.from(o2,x=>x||'')}:{})}})}
 $('tclose').onclick=()=>{$('tbox').hidden=true;if(tun){tun();tun=null}};
 $('tsave').onclick=async()=>{
  if(!$('tti').value.trim())return alert('Enter the test title.');
