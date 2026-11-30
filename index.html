@@ -60,17 +60,56 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
 .opt{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;border-radius:12px;background:var(--bg);color:var(--tx);border:2px solid transparent}
 .opt.sel{border-color:var(--gold)}.opt.ok{background:#1b8a4a33;border-color:#1b8a4a}.opt.bad{background:#d6283933;border-color:#d62839}
 #testView,#player{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mw{position:absolute;z-index:3;pointer-events:none;color:#fff;background:#0007;font-size:12px;padding:2px 8px;border-radius:8px;opacity:0;transition:opacity .8s;white-space:nowrap}
 .wm{position:absolute;inset:0;pointer-events:none;z-index:3;background-repeat:repeat}#twm{position:fixed;z-index:30}
 .warn{color:#d62839;font-size:14px;margin:6px 0}
 .tbar button{background:var(--card);color:var(--tx);padding:6px 12px;border-radius:10px;font-size:13px}
 .tbar{position:sticky;top:0;background:var(--bg);padding:10px 0;display:flex;justify-content:space-between;font-weight:700;z-index:2}
+
+#appView{padding-bottom:112px}[hidden]{display:none!important}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.hd small{color:var(--mute)}.hd h1{font-size:22px}.hr{display:flex;gap:10px;align-items:center}
+.ib{width:44px;height:44px;border-radius:14px;background:var(--card);color:var(--tx);display:grid;place-content:center;position:relative;box-shadow:0 4px 14px #14213d14}.ib.av{padding:0;overflow:hidden;border-radius:50%}
+.avi{width:100%;height:100%;object-fit:cover;display:grid;place-content:center;background:var(--gold);color:var(--ink);font-weight:700}
+.dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:#f0553a}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#14213D,#2b45a8);color:#fff;border-radius:24px;padding:22px;margin-bottom:18px;overflow:hidden;box-shadow:0 12px 30px #14213d44;animation:in .5s}
+.banner small{opacity:.75}.banner h2{font-size:26px;margin:2px 0}.banner p{opacity:.8;font-size:13px;margin-bottom:12px}.banner img{width:96px;height:96px;flex:none;animation:pop .8s}
+.bb{background:var(--gold);color:var(--ink);font-weight:700;padding:9px 16px;border-radius:12px}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.qa button{background:var(--card);color:var(--tx);border-radius:20px;padding:16px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:600;box-shadow:0 6px 20px #14213d14;animation:in .5s both}
+.qa span{width:48px;height:48px;border-radius:16px;display:grid;place-content:center}
+.ca span{background:#5b5bf022;color:#5b5bf0}.cb span{background:#f0553a22;color:#f0553a}.cc span{background:#7a5af822;color:#7a5af8}.cd span{background:#fca31133;color:#d98400}.ce span{background:#12a58a22;color:#12a58a}.cf span{background:#1b8a4a22;color:#1b8a4a}
+.sec{font-size:17px;margin:22px 0 12px}.sh{display:flex;justify-content:space-between;align-items:center}.sh button{background:none;color:#d98400;font-weight:700}
+.pt{font-size:22px;margin-bottom:14px}.ph-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}.ph-head h2{font-size:20px}
+.cl{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#1e3058,#14213d);color:#fff;border-radius:20px;padding:16px;cursor:pointer}.cl div{flex:1;min-width:0}.cl small{opacity:.7}.cl b{display:block;margin-top:2px}
+.rs{width:44px;height:44px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-content:center;flex:none}
+.pb{height:6px;background:#c9cfe055;border-radius:9px;overflow:hidden;margin:8px 0 4px}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#f0553a);border-radius:9px;transition:width .6s}
+.hs{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.hc{width:150px;flex:none;background:var(--card);border-radius:18px;padding:10px;box-shadow:0 6px 20px #14213d14;cursor:pointer}.hc .mt{width:100%;height:84px;margin-bottom:8px}.hc b{font-size:14px;display:block}.hc small{color:var(--mute);font-size:12px}
+.mt{width:96px;height:96px;flex:none;border-radius:14px;overflow:hidden;background:#c9cfe055}.mt img{width:100%;height:100%;object-fit:cover;display:block}.ph{width:100%;height:100%;display:grid;place-content:center;color:var(--mute)}
+.mc{display:flex;gap:12px;background:var(--card);border-radius:20px;padding:10px;margin-bottom:12px;box-shadow:0 6px 20px #14213d14;cursor:pointer;animation:in .4s both}.mb{flex:1;min-width:0}.mb h3{font-size:16px}.mb p{color:var(--mute);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mb small{color:var(--mute)}
+.go{margin-top:8px;background:var(--gold);color:var(--ink);font-weight:700;padding:7px 14px;border-radius:12px;font-size:13px}
+.row2{display:flex;gap:12px;align-items:center;background:var(--card);padding:12px 14px;border-radius:16px;margin-bottom:10px;box-shadow:0 4px 14px #14213d14;cursor:pointer;animation:in .4s both}.row2 div{flex:1;min-width:0}.row2 small{display:block;color:var(--mute);font-size:12px}
+.lv{width:42px;height:42px;border-radius:14px;background:#5b5bf022;color:#5b5bf0;display:grid;place-content:center;flex:none}.lv.ok{background:#1b8a4a22;color:#1b8a4a}.lv.bad{background:#d6283922;color:#d62839}.gr{color:#1b8a4a}.rd{color:#d62839}
+.sb{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:0 14px;margin-bottom:12px;box-shadow:0 4px 14px #14213d14;color:var(--mute)}.sb input{border:0;margin:0;padding:14px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}.chips button{white-space:nowrap;padding:8px 14px;border-radius:99px;background:var(--card);color:var(--tx);font-size:13px;font-weight:600}.chips button.on{background:var(--gold);color:var(--ink)}
+.pcd{text-align:center;background:var(--card);padding:26px;border-radius:24px;margin-bottom:14px;box-shadow:0 6px 24px #14213d1a;animation:in .4s}.pcd p{color:var(--mute)}
+.avw{position:relative;width:96px;height:96px;margin:0 auto 12px}.avb{width:96px;height:96px;border-radius:50%;overflow:hidden;font-size:38px;display:grid}
+.cam{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-content:center;border:3px solid var(--card)}
+.ed,.lo{margin-top:12px}.lo{background:#d6283922;color:#d62839}.empty.sm{padding:14px 0}
+#bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(92%,420px);display:flex;background:var(--card);border-radius:26px;box-shadow:0 10px 30px #14213d33;padding:6px;z-index:8}
+#bnav button{flex:1;background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:20px;font-size:11px;font-weight:600;transition:background .2s,color .2s}
+#bnav button.on{background:var(--gold);color:var(--ink)}
+.sheet>div{max-width:420px;width:92%;text-align:left;max-height:80vh;overflow:auto}.sheet h3{margin-bottom:12px}.sheet .btn{margin-top:8px}
+@media(min-width:768px){#appView{max-width:760px}.qa{gap:16px}}
 .vp{margin-bottom:14px;border-radius:16px;overflow:hidden;background:#000}
 .vbox{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
 .vbox iframe{position:absolute;left:0;top:-30%;width:100%;height:160%;border:0;margin:0!important;aspect-ratio:auto!important;border-radius:0!important}
 .shield{position:absolute;inset:0}
 .vc{display:flex;gap:8px;align-items:center;padding:8px 10px;background:#0c1426;color:#fff}
 .vc button{background:none;color:#fff;font-size:18px;padding:4px 8px}.vc input{flex:1;margin:0;padding:0;border:0;accent-color:var(--gold)}.vc span{font-size:12px;white-space:nowrap}
-.vp:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0}
+.vp:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0;width:100vw;height:100vh}
+.vp:fullscreen .vbox{width:min(100vw,calc((100vh - 52px)*16/9));margin:0 auto}
+.vp:fullscreen .vc{padding:10px 16px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:14px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tabs button{white-space:nowrap;padding:10px 16px;border-radius:99px;background:var(--card);color:var(--tx);font-weight:600}
 .tabs button.on{background:var(--gold);color:var(--ink)}
@@ -101,19 +140,19 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
  </div>
 </div>
 <div class="wrap" id="appView" hidden>
- <header><h1>Anirban Coaching</h1><button id="prof" aria-label="Profile">👤</button></header>
- <div class="tabs" id="tabs"><button data-t="paid" class="on">Paid courses</button><button data-t="free">Free courses</button><button data-t="tests">Mock tests</button><button data-t="notes">PDF notes</button></div>
- <div id="list"></div>
+ <div id="screen"></div><div id="legacy" hidden><button id="prof"></button><div id="tabs"></div>
+ <div id="list"></div></div>
 </div>
 <div class="wrap" id="detailView" hidden><button class="back" id="back">← Back</button><h1 id="dTitle"></h1><p id="dDesc"></p><div id="player"></div><div id="buy" class="buy" hidden></div><div id="lessons"></div><div id="tests"></div></div>
 <div class="wrap" id="testView" hidden><button class="back" id="tback">← Back to course</button><div class="tbar"><span id="tTitle"></span><button id="tlang" hidden></button><span id="tTimer"></span></div><div id="twarn" class="warn"></div><div id="tBody"></div><div class="wm" id="twm"></div></div>
+<nav id="bnav" hidden></nav>
 <div class="wrap" id="profileView" hidden><button class="back" id="pback">← Back</button><div class="pcard"><div class="av" id="pav"></div><h2 id="pn"></h2><p id="pm"></p></div><div id="pdet"></div><h3 class="chap">My purchases</h3><div id="pbuy"></div><button class="btn" id="out" style="margin-top:18px">Log out</button></div>
 <script type="module">
 import {auth,db} from "./firebase-config.js";
 import {onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {collection,query,where,onSnapshot,getDocs,getDoc,addDoc,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {collection,query,where,onSnapshot,getDocs,getDoc,addDoc,updateDoc,arrayUnion,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);
-let reg=false,unsub=null,cs={},iun=null,tab='paid',its={},fromHome=false;
+let reg=false,unsub=null,cs={},mc={},mi={},eun=null,iun=null,tab='paid',its={},fromHome=false;
 const t0=Date.now();
 function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML}
 function setMode(){$('title').textContent=reg?'Create account':'Welcome back';$('name').style.display=$('phone').style.display=reg?'block':'none';$('go').textContent=reg?'Register':'Log in';$('swap').textContent=reg?'Have an account? Log in':'New here? Create account'}
@@ -131,17 +170,25 @@ $('go').onclick=async()=>{
 };
 $('out').onclick=()=>signOut(auth);
 const price=c=>c.price>0?'₹'+c.price:'Free';
+const cCard=(id,c,i,tag)=>`<div class="course" data-id="${id}" style="animation-delay:${i*90}ms">${c.thumbnail?`<img src="${esc(c.thumbnail)}" alt="" loading="lazy">`:''}<div><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><span class="price">${tag||price(c)}</span></div></div>`;
+const iCard=(id,t,i,tag)=>`<div class="item" data-item="${id}" style="animation-delay:${i*70}ms"><span class="ic">${t.kind==='test'?'📝':'📄'}</span><div><b>${esc(t.title)}</b><small>${t.kind==='test'?(t.count||0)+' questions · '+(t.duration||30)+' min':'PDF notes'}</small></div><span class="price">${tag||price(t)}</span></div>`;
 function renderHome(){
  let a;
- if(tab==='paid'||tab==='free')a=Object.entries(cs).filter(([,c])=>tab==='paid'?c.price>0:!(c.price>0)).map(([id,c],i)=>`<div class="course" data-id="${id}" style="animation-delay:${i*90}ms">${c.thumbnail?`<img src="${esc(c.thumbnail)}" alt="" loading="lazy">`:''}<div><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><span class="price">${price(c)}</span></div></div>`);
- else a=Object.entries(its).filter(([,t])=>t.kind===(tab==='tests'?'test':'note')).map(([id,t],i)=>`<div class="item" data-item="${id}" style="animation-delay:${i*70}ms"><span class="ic">${t.kind==='test'?'📝':'📄'}</span><div><b>${esc(t.title)}</b><small>${t.kind==='test'?(t.count||0)+' questions · '+(t.duration||30)+' min':'PDF notes'}</small></div><span class="price">${price(t)}</span></div>`);
- $('list').innerHTML=a.length?a.join(''):'<p class="empty">Nothing here yet. Check back soon.</p>';
+ if(tab==='mine')a=Object.entries(mc).map(([id,c],i)=>cCard(id,c,i,'Unlocked')).concat(Object.entries(mi).map(([id,t],i)=>iCard(id,t,i,'Unlocked')));
+ else if(tab==='paid'||tab==='free')a=Object.entries(cs).filter(([,c])=>tab==='paid'?c.price>0:!(c.price>0)).map(([id,c],i)=>cCard(id,c,i));
+ else a=Object.entries(its).filter(([,t])=>t.kind===(tab==='tests'?'test':'note')).map(([id,t],i)=>iCard(id,t,i));
+ $('list').innerHTML=a.length?a.join(''):`<p class="empty">${tab==='mine'?'You have not purchased anything yet.':'Nothing here yet. Check back soon.'}</p>`;
 }
-function render(snap){cs={};snap.docs.forEach(d=>cs[d.id]=d.data());renderHome()}
+async function loadMine(s){
+ const c={},t={};
+ await Promise.all(s.docs.map(async d=>{try{let x=await getDoc(doc(db,'courses',d.id));if(x.exists())c[d.id]=x.data();else{x=await getDoc(doc(db,'items',d.id));if(x.exists())t[d.id]=x.data()}}catch{}}));
+ mc=c;mi=t;mReady=true;renderHome();loadAll();draw();
+}
+function render(snap){cs={};snap.docs.forEach(d=>cs[d.id]=d.data());renderHome();loadAll();draw()}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderHome()};
 $('list').onclick=e=>{const c=e.target.closest('.course');if(c)return openCourse(c.dataset.id);const t=e.target.closest('.item');if(t)openItem(t.dataset.item)};
 function showDetail(c){$('appView').hidden=true;$('detailView').hidden=false;scrollTo(0,0);$('dTitle').textContent=c.title;$('dDesc').textContent='';$('player').innerHTML='';$('lessons').innerHTML='';$('tests').innerHTML='';$('buy').hidden=true}
-async function openItem(id){const it=its[id];
+async function openItem(id){const it=its[id]||mi[id];
  try{const d=(await getDoc(doc(db,'items',id,'content','main'))).data();
   if(it.kind==='test'){fromHome=true;return startTest({title:it.title,duration:it.duration,questions:d.questions})}
   const g=(d.url.match(/\/d\/([\w-]+)/)||d.url.match(/[?&]id=([\w-]+)/)||[])[1];
@@ -172,16 +219,18 @@ async function renderBuy(id,c){
  $('paid').onclick=async()=>{const v=$('utr').value.trim();if(v.length<8)return alert('Enter the full transaction ID.');
   await addDoc(collection(db,'payments'),{uid:u.uid,email:u.email,courseId:id,courseTitle:c.title,amount:c.price,utr:v,status:'pending',createdAt:serverTimestamp()});renderBuy(id,c)};
 }
-let yt=null,vint=null,ytReady=null;
+let yt=null,vint=null,ytReady=null,vmv=null;
+function moveWm(){const w=$('vwm');if(!w)return;const b=w.parentElement;w.style.opacity=0;setTimeout(()=>{if(!$('vwm'))return;w.style.left=Math.random()*Math.max(0,b.clientWidth-w.offsetWidth)+'px';w.style.top=Math.random()*Math.max(0,b.clientHeight-w.offsetHeight)+'px';w.style.opacity=.8},800)}
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function loadYT(){return ytReady||(ytReady=new Promise(r=>{if(window.YT&&YT.Player)return r();const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);window.onYouTubeIframeAPIReady=r}))}
 async function playVideo(v){
  await loadYT();clearInterval(vint);yt=null;
- $('player').innerHTML='<div class="vp"><div class="vbox"><div id="yt"></div><div class="shield" id="vs"></div><div class="wm" id="vwm"></div></div><div class="vc"><button id="vpp">▶</button><input type="range" id="vsk" min="0" max="1000" value="0"><span id="vt">0:00</span><button id="vsp">1x</button><button id="vfs">⛶</button></div></div>';
+ $('player').innerHTML='<div class="vp"><div class="vbox"><div id="yt"></div><div class="shield" id="vs"></div><div class="mw" id="vwm"></div></div><div class="vc"><button id="vpp">▶</button><input type="range" id="vsk" min="0" max="1000" value="0"><span id="vt">0:00</span><button id="vsp">1x</button><button id="vfs">⛶</button></div></div>';
  yt=new YT.Player('yt',{videoId:v,host:'https://www.youtube-nocookie.com',playerVars:{controls:0,disablekb:1,modestbranding:1,rel:0,iv_load_policy:3,fs:0,playsinline:1},events:{onStateChange:e=>{$('vpp').textContent=e.data===1?'⏸':'▶'}}});
- $('vwm').style.backgroundImage=wmImg();
+ $('vwm').textContent=auth.currentUser.email;clearInterval(vmv);moveWm();vmv=setInterval(moveWm,5000);
  const pp=()=>yt.getPlayerState()===1?yt.pauseVideo():yt.playVideo();
- $('vpp').onclick=pp;$('vs').onclick=pp;
+ $('vpp').onclick=pp;let lt=0,pt=0;
+ $('vs').onclick=e=>{const now=Date.now(),r=$('vs').getBoundingClientRect();if(now-lt<300){clearTimeout(pt);yt.seekTo(yt.getCurrentTime()+(e.clientX-r.left<r.width/2?-10:10),true)}else pt=setTimeout(pp,300);lt=now};
  $('vsk').oninput=()=>yt.seekTo(yt.getDuration()*$('vsk').value/1000,true);
  const sp=[1,1.25,1.5,2];let si=0;$('vsp').onclick=()=>{si=(si+1)%4;yt.setPlaybackRate(sp[si]);$('vsp').textContent=sp[si]+'x'};
  $('vfs').onclick=()=>{const e=document.querySelector('.vp');document.fullscreenElement?document.exitFullscreen():(e.requestFullscreen||e.webkitRequestFullscreen).call(e)};
@@ -200,6 +249,7 @@ $('tests').onclick=e=>{const b=e.target.closest('[data-t]');if(b){fromHome=false
 let tvh=null;
 const wmImg=()=>{const e=(auth.currentUser.email||'').replace(/[<>&]/g,'');const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="260" height="170"><text x="10" y="95" transform="rotate(-25 130 85)" fill="rgba(140,140,140,0.4)" font-size="15" font-family="sans-serif">${e}</text></svg>`;return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`};
 ['contextmenu','copy','cut','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#testView,#player'))e.preventDefault()}));
+document.addEventListener('fullscreenchange',()=>{try{if(document.fullscreenElement)screen.orientation.lock('landscape').catch(()=>{});else screen.orientation.unlock()}catch{}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&yt)try{yt.pauseVideo()}catch{}});
 function startTest(t){
  $('detailView').hidden=true;$('testView').hidden=false;scrollTo(0,0);
@@ -212,7 +262,7 @@ function startTest(t){
  const finish=why=>{if(done)return;done=true;clearInterval(tmr);document.removeEventListener('visibilitychange',tvh);
   let ok=0;t.questions.forEach((q,i)=>{if(ans[i]===q.answer)ok++});const sk=ans.filter(a=>a<0).length;
   res=`<div class="q" style="text-align:center"><h2>${ok} / ${n}</h2><p>${Math.round(ok/n*100)}% correct · ${n-ok-sk} wrong · ${sk} skipped</p>${why?`<p style="color:#d62839">${why}</p>`:''}</div>`;
-  $('tTimer').textContent='Done';$('twarn').textContent='';draw();scrollTo(0,0)};
+  $('tTimer').textContent='Done';saveResult(t.title,ok,n);$('twarn').textContent='';draw();scrollTo(0,0)};
  tvh=()=>{if(done||!document.hidden)return;viol++;if(viol>=3)finish('Auto-submitted: you left the test screen 3 times.');else $('twarn').textContent='⚠ Warning '+viol+'/3: do not leave the test screen. At 3 the test is submitted automatically.'};
  document.addEventListener('visibilitychange',tvh);
  const tick=()=>{const m=Math.floor(left/60),s=left%60;$('tTimer').textContent='⏱ '+m+':'+String(s).padStart(2,'0');if(left--<=0)finish('Time is up.')};
@@ -228,26 +278,110 @@ function chapters(ls){
   return `<details class="ch" ${n===0?'open':''}><summary>${esc(k)}<small>${v.length} classes · ${p.length} PDFs</small></summary>${v.length?'<h4>Classes</h4>'+v.map(row).join(''):''}${p.length?'<h4>Notes (PDF)</h4>'+p.map(row).join(''):''}</details>`}).join('');
 }
 function ytId(u){const m=(u||'').match(/(?:youtu\.be\/|v=|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/);return m?m[1]:null}
-async function openCourse(id){
- const c=cs[id];$('appView').hidden=true;$('detailView').hidden=false;scrollTo(0,0);
+async function openCourse0(id){
+ const c=cs[id]||mc[id];if(!c)return;$('appView').hidden=true;$('detailView').hidden=false;scrollTo(0,0);
  $('dTitle').textContent=c.title;$('dDesc').textContent=c.description||'';$('player').innerHTML='';$('buy').hidden=true;$('lessons').innerHTML='<p class="empty">Loading…</p>';
  const col=collection(db,'courses',id,'lessons');let snap,limited=false;
  try{snap=await getDocs(col)}catch{limited=true;try{snap=await getDocs(query(col,where('isFree','==',true)))}catch{$('lessons').innerHTML='<p class="empty">Could not load lessons.</p>';return}}
- const ls=snap.docs.map(d=>d.data()).sort((a,b)=>(a.order||0)-(b.order||0));
+ const ls=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));
  $('lessons').innerHTML=liveSec(ls)+(ls.length?chapters(ls):'<p class="empty">No lessons yet.</p>')+(limited?'<p class="lock">🔒 Full course unlocks after enrollment.</p>':'');
  if(limited&&c.price>0)renderBuy(id,c);
  loadTests(id);
- $('lessons').onclick=e=>{const b=e.target.closest('.lesson');if(!b)return;const l=ls[b.dataset.i];
+ $('lessons').onclick=e=>{const b=e.target.closest('.lesson');if(!b)return;const l=ls[b.dataset.i];markDone(id,c,l);
   if(l.type==='pdf'){const g=(l.url.match(/\/d\/([\w-]+)/)||l.url.match(/[?&]id=([\w-]+)/)||[])[1];if(g){$('player').innerHTML=`<iframe class="doc" src="https://drive.google.com/file/d/${g}/preview"></iframe>`;$('player').scrollIntoView({behavior:'smooth'})}else window.open(l.url,'_blank')}
   else{const v=ytId(l.url);if(v)playVideo(v);else $('player').innerHTML='<p class="empty">This video link is not valid.</p>';$('player').scrollIntoView({behavior:'smooth'})}};
 }
+
+const IC={home:'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z|M20 17v4H6.5A2.5 2.5 0 0 1 4 18.5',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2|M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9|M13.7 21a2 2 0 0 1-3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z|M21 21l-4.3-4.3',back:'M19 12H5|M12 19l-7-7 7-7',live:'M3 4h18v12H3z|M8 20h8|M12 16v4|M10 7.5l5 2.5-5 2.5z',video:'M3 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3z|M17 10l5-3v10l-5-3',exam:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z|M14 3v6h6|M8 13h8|M8 17h5',file:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z|M14 3v6h6',clip:'M9 3h6v4H9z|M7 5H5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2|M8 12h8|M8 16h6',chart:'M5 21V10|M12 21V3|M19 21v-7',cam:'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z|M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',play:'M6 4l14 8-14 8z'};
+const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n].split('|').map(d=>`<path d="${d}"/>`).join('')}</svg>`;
+$('bnav').innerHTML=[['home','Home'],['mine','My Courses','book'],['profile','Profile','user']].map(([k,l,i])=>`<button data-go="${k}">${ic(i||k,22)}${l}</button>`).join('');
+const QA=[['live','Live Classes','live','a'],['recorded','Recorded Classes','video','b'],['exams','Online Exams','exam','c'],['study','Study Material','file','d'],['series','Test Series','clip','e'],['results','Results','chart','f']];
+const TT={browse:'Explore courses',live:'Live Classes',recorded:'Recorded Classes',exams:'Online Exams',study:'Study Material',series:'Test Series',results:'Results'};
+let un=[],me={},prog={},last=null,results=[],lc={},tc={},page='home',mq='',mf='all',bf='paid',mReady=false,mErr=false;
+const ea=s=>esc(s).replace(/"/g,'&quot;');
+const cT=id=>(mc[id]||cs[id]||{}).title||'';
+const first=()=>(me.name||(auth.currentUser&&auth.currentUser.email)||'').split(' ')[0];
+const dF=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
+const bar=p=>`<div class="pb"><i style="width:${p}%"></i></div>`;
+const thumb=c=>c.thumbnail?`<img src="${ea(c.thumbnail)}" alt="" loading="lazy">`:`<div class="ph">${ic('book',34)}</div>`;
+const avatar=()=>me.photo?`<img class="avi" src="${me.photo}" alt="">`:`<span class="avi">${esc((me.name||'S')[0].toUpperCase())}</span>`;
+function pct(id){const L=(lc[id]||[]).filter(l=>l.type!=='live');const d=((prog[id]||{}).done||[]).filter(x=>L.some(l=>l.id===x)).length;return L.length?Math.round(d/L.length*100):0}
+const mcard=(id,c,own)=>{const p=pct(id);return `<div class="mc" data-open="${id}"><div class="mt">${thumb(c)}</div><div class="mb"><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p>${own?bar(p)+`<small>${p}% complete</small>`:`<span class="price">${mc[id]?'Unlocked':price(c)}</span>`}<br><button class="go">${own?'Continue learning':'View course'}</button></div></div>`};
+const resRow=r=>{const p=Math.round(r.score/r.total*100);return `<div class="row2"><span class="lv ${p>=60?'ok':'bad'}">${ic('chart')}</span><div><b>${esc(r.title)}</b><small>Completed · ${dF(r.at)}</small></div><b class="${p>=60?'gr':'rd'}">${p}%</b></div>`};
+async function lessonsOf(id){if(lc[id])return lc[id];const col=collection(db,'courses',id,'lessons');let s;try{s=await getDocs(col)}catch{try{s=await getDocs(query(col,where('isFree','==',true)))}catch{s=null}}return lc[id]=s?s.docs.map(d=>({id:d.id,...d.data()})):[]}
+const open_ids=()=>[...Object.keys(mc),...Object.keys(cs).filter(k=>!(cs[k].price>0))];
+async function loadAll(){await Promise.all(open_ids().map(lessonsOf));draw()}
+function lives(past){const a=[],n=Date.now()-72e5;Object.entries(lc).forEach(([id,ls])=>ls.forEach(l=>{if(l.type==='live'&&l.startsAt)a.push({...l,cid:id,ctitle:cT(id)})}));return a.filter(l=>past?Date.parse(l.startsAt)<n:Date.parse(l.startsAt)>=n).sort((x,y)=>past?Date.parse(y.startsAt)-Date.parse(x.startsAt):Date.parse(x.startsAt)-Date.parse(y.startsAt))}
+const liveRow=l=>`<div class="row2" data-open="${l.cid}" data-focus="${l.id}"><span class="lv">${ic('live')}</span><div><b>${esc(l.title)}</b><small>${esc(l.ctitle)} · ${dF(l.startsAt)}</small></div></div>`;
+function homePage(){
+ const mine=Object.entries(mc),up=lives(false),ex=Object.entries(cs).filter(([id])=>!mc[id]),h=new Date().getHours();
+ const hs=a=>`<div class="hs">${a.map(([id,c])=>`<div class="hc" data-open="${id}"><div class="mt">${thumb(c)}</div><b>${esc(c.title)}</b>${mc[id]?bar(pct(id))+`<small>${pct(id)}% complete</small>`:`<span class="price">${price(c)}</span>`}</div>`).join('')}</div>`;
+ return `<div class="hd"><div><small>${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}</small><h1>Hello, ${esc(first()||'Student')} 👋</h1></div><div class="hr"><button class="ib" data-act="notif" aria-label="Notifications">${ic('bell')}${up.some(l=>Date.parse(l.startsAt)-Date.now()<864e5)?'<b class="dot"></b>':''}</button><button class="ib av" data-go="profile" aria-label="Profile">${avatar()}</button></div></div>
+ <div class="banner"><div><small>Welcome to</small><h2>Anirban Coaching</h2><p>Learn. Practice. Succeed.</p><button class="bb" data-go="browse">Explore courses</button></div><img src="icon.svg" alt=""></div>
+ <div class="qa">${QA.map(([k,l,i,c],n)=>`<button class="c${c}" data-go="${k}" style="animation-delay:${n*60}ms"><span>${ic(i,26)}</span>${l}</button>`).join('')}</div>
+ ${last&&(mc[last.courseId]||cs[last.courseId])?`<h3 class="sec">Continue learning</h3><div class="cl" data-open="${last.courseId}" data-focus="${last.lessonId}"><div><small>${esc(last.courseTitle)}</small><b>${esc(last.lessonTitle)}</b>${bar(pct(last.courseId))}<small>${pct(last.courseId)}% complete</small></div><span class="rs">${ic('play',18)}</span></div>`:''}
+ ${mine.length?`<div class="sh"><h3 class="sec">My courses</h3><button data-go="mine">See all</button></div>${hs(mine.slice(0,6))}`:''}
+ ${up.length?`<h3 class="sec">Upcoming live classes</h3>${up.slice(0,3).map(liveRow).join('')}`:''}
+ <h3 class="sec">Recent activity</h3>${results.length?results.slice(0,3).map(resRow).join(''):'<p class="empty sm">Your test results will appear here.</p>'}
+ ${ex.length?`<div class="sh"><h3 class="sec">Explore courses</h3><button data-go="browse">See all</button></div>${hs(ex.slice(0,6))}`:''}`;
+}
+function minePage(){return `<h1 class="pt">My courses</h1><div class="sb">${ic('search',18)}<input id="mq" placeholder="Search my courses" value="${ea(mq)}"></div><div class="chips">${[['all','All'],['prog','In progress'],['done','Completed'],['other','Tests & PDFs']].map(([k,l])=>`<button data-f="${k}" class="${mf===k?'on':''}">${l}</button>`).join('')}</div><div id="mlist"></div>`}
+function mineList(){const L=$('mlist');if(!L)return;$('mq').oninput=e=>{mq=e.target.value;mineList()};
+ if(!mReady){L.innerHTML='<p class="empty">Loading…</p>';return}
+ if(mErr){L.innerHTML='<p class="empty">Could not load your courses. Check your internet and try again.</p>';return}
+ const q=mq.toLowerCase();let c=Object.entries(mc).filter(([,x])=>x.title.toLowerCase().includes(q)),t=Object.entries(mi).filter(([,x])=>x.title.toLowerCase().includes(q));
+ if(mf==='prog')c=c.filter(([id])=>pct(id)>0&&pct(id)<100);if(mf==='done')c=c.filter(([id])=>pct(id)>=100);if(mf==='other')c=[];if(mf==='prog'||mf==='done')t=[];
+ const h=c.map(([id,x])=>mcard(id,x,true)).join('')+t.map(([id,x],i)=>iCard(id,x,i,'Unlocked')).join('');
+ L.innerHTML=h||`<p class="empty">${Object.keys(mc).length+Object.keys(mi).length?'No matching courses.':'You have not purchased any course yet.'}</p>`}
+function browsePage(){const a=Object.entries(cs).filter(([,c])=>bf==='paid'?c.price>0:!(c.price>0));return `<div class="chips"><button data-act="bp" class="${bf==='paid'?'on':''}">Paid courses</button><button data-act="bf" class="${bf==='free'?'on':''}">Free courses</button></div>${a.map(([id,c])=>mcard(id,c,false)).join('')||'<p class="empty">No courses here yet.</p>'}`}
+function livePage(){const u=lives(false),p=lives(true);return (u.length?'<h3 class="sec">Upcoming</h3>'+u.map(liveRow).join(''):'<p class="empty">No upcoming live classes.</p>')+(p.length?'<h3 class="sec">Earlier</h3>'+p.slice(0,15).map(liveRow).join(''):'')}
+function recPage(){const a=[];Object.entries(lc).forEach(([id,ls])=>ls.forEach(l=>{if(l.type!=='live'&&l.type!=='pdf')a.push({...l,cid:id})}));return a.length?a.map(l=>`<div class="row2" data-open="${l.cid}" data-focus="${l.id}"><span class="lv">${ic('video')}</span><div><b>${esc(l.title)}</b><small>${esc(cT(l.cid))}${l.chapter?' · '+esc(l.chapter):''}</small></div></div>`).join(''):'<p class="empty">No recorded classes available yet.</p>'}
+function itemsPage(kind){const a=Object.entries({...its,...mi}).filter(([,t])=>t.kind===kind);return a.map(([id,t],i)=>iCard(id,t,i,mi[id]?'Unlocked':undefined)).join('')||'<p class="empty">Nothing here yet. Check back soon.</p>'}
+function seriesPage(){return '<div id="slist"><p class="empty">Loading…</p></div>'}
+async function loadSeries(){
+ const all=await Promise.all(open_ids().map(async id=>{if(tc[id])return tc[id];const col=collection(db,'courses',id,'tests');let s;try{s=await getDocs(col)}catch{try{s=await getDocs(query(col,where('isFree','==',true)))}catch{s=null}}return tc[id]=s?s.docs.map(d=>({...d.data(),cid:id})):[]}));
+ const a=all.flat(),L=$('slist');if(!L)return;
+ L.innerHTML=a.length?a.map(t=>`<div class="row2" data-open="${t.cid}"><span class="lv">${ic('clip')}</span><div><b>${esc(t.title)}</b><small>${esc(cT(t.cid))} · ${t.questions.length} questions · ${t.duration} min</small></div></div>`).join(''):'<p class="empty">No test series available yet.</p>'}
+function resPage(){if(!results.length)return '<p class="empty">No results yet. Finish a mock test to see your score here.</p>';const avg=Math.round(results.reduce((t,r)=>t+r.score/r.total*100,0)/results.length);return `<div class="pcd"><h2>${avg}%</h2><p>Average score · ${results.length} tests</p></div>`+results.map(resRow).join('')}
+function profilePage(){const u=auth.currentUser,j=me.createdAt&&me.createdAt.toDate?me.createdAt.toDate().toLocaleDateString([],{dateStyle:'long'}):'';
+ return `<div class="pcd"><div class="avw"><div class="avb">${avatar()}</div><button class="cam" data-act="photo" aria-label="Change photo">${ic('cam',16)}</button><input type="file" id="pf" accept="image/*" hidden></div><h2>${esc(me.name||'Student')}</h2><p>${esc(u.email)}</p></div><div id="pdv">${pview(j)}</div><button class="btn lo" data-act="logout">Log out</button>`}
+function pview(j){return [['Name',me.name],['Mobile',me.phone],['Registered',j],['State',me.state],['District',me.district],['PIN code',me.pin]].map(([k,v])=>`<div class="prow"><span>${k}</span><b>${esc(v||'Not added')}</b></div>`).join('')+'<button class="btn ed" data-act="edit">Edit profile</button>'}
+function pedit(){return [['name','Name'],['phone','Mobile number'],['state','State'],['district','District'],['pin','PIN code']].map(([k,l])=>`<input id="e_${k}" placeholder="${l}" value="${ea(me[k]||'')}"${k==='pin'?' inputmode="numeric" maxlength="6"':''}>`).join('')+'<button class="btn" data-act="save">Save changes</button><button class="link" data-act="cancel">Cancel</button>'}
+async function saveProfile(){const v={};['name','phone','state','district','pin'].forEach(k=>v[k]=$('e_'+k).value.trim());
+ if(!v.name)return alert('Enter your name.');if(v.pin&&!/^\d{6}$/.test(v.pin))return alert('PIN code must be 6 digits.');
+ try{await updateDoc(doc(db,'users',auth.currentUser.uid),v);Object.assign(me,v);draw()}catch{alert('Could not save. Check your internet and try again.')}}
+async function setPhoto(f){try{const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=URL.createObjectURL(f)});const c=document.createElement('canvas');c.width=c.height=192;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,192,192);const p=c.toDataURL('image/jpeg',.8);await updateDoc(doc(db,'users',auth.currentUser.uid),{photo:p});me.photo=p;draw()}catch{alert('Could not update the photo. Try another image.')}}
+async function notif(){let ps=[];try{ps=(await getDocs(query(collection(db,'payments'),where('uid','==',auth.currentUser.uid)))).docs.map(d=>d.data())}catch{}
+ const it=[...lives(false).slice(0,3).map(l=>`<div class="row2"><span class="lv">${ic('live',20)}</span><div><b>Live: ${esc(l.title)}</b><small>${dF(l.startsAt)}</small></div></div>`),...ps.map(p=>`<div class="row2"><span class="lv ${p.status==='approved'?'ok':p.status==='rejected'?'bad':''}">${ic('bell',20)}</span><div><b>${esc(p.courseTitle)}</b><small>${p.status==='approved'?'Payment approved. Course unlocked.':p.status==='rejected'?'Payment could not be verified.':'Payment is under review.'}</small></div></div>`)];
+ const w=document.createElement('div');w.className='wel sheet';w.innerHTML=`<div><h3>Notifications</h3>${it.join('')||'<p class="empty sm">No notifications.</p>'}<button class="btn">Close</button></div>`;w.onclick=e=>{if(e.target===w||e.target.closest('.btn'))w.remove()};document.body.appendChild(w)}
+function act(a){if(a==='notif')notif();else if(a==='photo')$('pf').click();else if(a==='logout')signOut(auth);else if(a==='edit')$('pdv').innerHTML=pedit();else if(a==='cancel')draw();else if(a==='save')saveProfile();else if(a==='bp'){bf='paid';draw()}else if(a==='bf'){bf='free';draw()}}
+function draw(){if($('appView').hidden||!auth.currentUser)return;
+ const S={home:homePage,mine:minePage,profile:profilePage,browse:browsePage,live:livePage,recorded:recPage,exams:()=>itemsPage('test'),study:()=>itemsPage('note'),series:seriesPage,results:resPage},sub=!['home','mine','profile'].includes(page);
+ $('screen').innerHTML=(sub?`<div class="ph-head"><button class="ib" data-go="home" aria-label="Back">${ic('back')}</button><h2>${TT[page]}</h2></div>`:'')+(S[page]||homePage)();
+ document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.go===(sub?'home':page)));
+ if(page==='mine')mineList();if(page==='series')loadSeries();if(page==='profile'&&$('pf'))$('pf').onchange=e=>e.target.files[0]&&setPhoto(e.target.files[0])}
+function go(p){page=p;draw();scrollTo(0,0)}
+$('screen').onclick=e=>{const t=e.target.closest('[data-go],[data-open],[data-item],[data-act],[data-f]');if(!t)return;const d=t.dataset;if(d.go)go(d.go);else if(d.open)openCourse(d.open,d.focus);else if(d.item)openItem(d.item);else if(d.f){mf=d.f;go('mine')}else act(d.act)};
+$('bnav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
+new MutationObserver(()=>{$('bnav').hidden=$('appView').hidden;if(!$('appView').hidden)draw()}).observe($('appView'),{attributes:true,attributeFilter:['hidden']});
+async function openCourse(id,focus){await openCourse0(id);if(!focus)return;const L=(await lessonsOf(id)).slice().sort((a,b)=>(a.order||0)-(b.order||0)),i=L.findIndex(l=>l.id===focus),b=document.querySelector('#lessons .lesson[data-i="'+i+'"]');if(b){const d=b.closest('details');if(d)d.open=true;b.click()}}
+function markDone(id,c,l){const u=auth.currentUser;if(!u)return;setDoc(doc(db,'users',u.uid,'progress',id),{done:arrayUnion(l.id)},{merge:true}).catch(()=>{});setDoc(doc(db,'users',u.uid,'progress','_last'),{courseId:id,courseTitle:c.title,lessonId:l.id,lessonTitle:l.title,at:Date.now()}).catch(()=>{})}
+function saveResult(title,score,total){const u=auth.currentUser;if(u)addDoc(collection(db,'users',u.uid,'results'),{title,score,total,at:Date.now()}).catch(()=>{})}
+function stopData(){un.forEach(f=>f());un=[];me={};prog={};last=null;results=[];lc={};tc={};mReady=false;mErr=false}
+function startData(u){stopData();page='home';
+ getDoc(doc(db,'users',u.uid)).then(s=>{me=s.data()||{};draw()}).catch(()=>{});
+ un.push(onSnapshot(collection(db,'users',u.uid,'progress'),s=>{prog={};last=null;s.docs.forEach(d=>d.id==='_last'?last=d.data():prog[d.id]=d.data());draw()},()=>{}));
+ un.push(onSnapshot(collection(db,'users',u.uid,'results'),s=>{results=s.docs.map(d=>d.data()).sort((a,b)=>b.at-a.at);draw()},()=>{}))}
+
 onAuthStateChanged(auth,u=>{
  const show=()=>{
   const s=$('splash');if(s){s.style.opacity=0;setTimeout(()=>s.remove(),600)}
   $('authView').hidden=!!u;$('appView').hidden=!u;$('detailView').hidden=true;$('testView').hidden=true;$('profileView').hidden=true;
  };
  setTimeout(show,Math.max(0,2000-(Date.now()-t0)));
- if(unsub){unsub();unsub=null}if(iun){iun();iun=null}
+ if(unsub){unsub();unsub=null}if(iun){iun();iun=null}if(eun){eun();eun=null}mc={};mi={};
+ if(u)startData(u);else stopData();
+ if(u)eun=onSnapshot(collection(db,'users',u.uid,'enrolled'),loadMine,()=>{mErr=true;mReady=true;draw()});
  if(u)iun=onSnapshot(query(collection(db,'items'),where('isPublished','==',true)),s=>{its={};s.docs.forEach(d=>its[d.id]=d.data());renderHome()},()=>{});
  if(u)unsub=onSnapshot(query(collection(db,'courses'),where('isPublished','==',true)),render,()=>{$('list').innerHTML='<p class="empty">Could not load courses. Check your internet.</p>'});
 });

@@ -38,6 +38,7 @@ label input{width:auto;margin:0}
 <div id="panel" hidden>
  <div class="top"><h1>Manage courses</h1><button class="sm" id="out">Log out</button></div>
  <div class="box"><h2>Payment requests</h2><div id="pays"><p>No pending payments.</p></div></div>
+ <div class="box"><h2>Who purchased</h2><div id="buyers"><p>No purchases yet.</p></div></div>
  <div class="box"><h2>UPI ID for payments</h2><input id="upi" placeholder="yourname@upi"><button class="btn" id="upisave">Save UPI ID</button></div>
  <div class="box">
   <h2 id="ft">Add a course</h2>
@@ -132,7 +133,9 @@ onAuthStateChanged(auth,async u=>{
  if(iun)iun();iun=onSnapshot(collection(db,'items'),s=>{$('il').innerHTML=s.docs.length?s.docs.map(d=>{const t=d.data();return `<div class="row"><div><b>${esc(t.title)}</b><small>${t.kind==='test'?'Mock test':'PDF note'} · ${t.price>0?'₹'+t.price:'Free'}</small></div><button class="sm del" data-iid="${d.id}">Delete</button></div>`}).join(''):'<p>No items yet.</p>'});
  getDoc(doc(db,'settings','payment')).then(s=>{if(s.exists())$('upi').value=s.data().upiId||''}).catch(()=>{});
  if(punsub)punsub();punsub=onSnapshot(collection(db,'payments'),s=>{pays={};s.docs.forEach(d=>pays[d.id]=d.data());const a=s.docs.filter(d=>d.data().status==='pending');
-  $('pays').innerHTML=a.length?a.map(d=>{const p=d.data();return `<div class="row"><div><b>${esc(p.courseTitle)} · ₹${p.amount}</b><small>${esc(p.email)} · UTR ${esc(p.utr)}</small></div><div><button class="sm" data-a="ok" data-p="${d.id}">Approve</button><button class="sm del" data-a="no" data-p="${d.id}">Reject</button></div></div>`}).join(''):'<p>No pending payments.</p>'});
+  $('pays').innerHTML=a.length?a.map(d=>{const p=d.data();return `<div class="row"><div><b>${esc(p.courseTitle)} · ₹${p.amount}</b><small>${esc(p.email)} · UTR ${esc(p.utr)}</small></div><div><button class="sm" data-a="ok" data-p="${d.id}">Approve</button><button class="sm del" data-a="no" data-p="${d.id}">Reject</button></div></div>`}).join(''):'<p>No pending payments.</p>';
+  const ap=s.docs.map(d=>d.data()).filter(p=>p.status==='approved'),g={};ap.forEach(p=>(g[p.courseTitle]=g[p.courseTitle]||[]).push(p));
+  $('buyers').innerHTML=ap.length?Object.entries(g).map(([k,a])=>`<p style="margin:14px 0 4px"><b>${esc(k)}</b> · ${a.length} students · ₹${a.reduce((t,p)=>t+(p.amount||0),0)}</p>`+a.map(p=>`<div class="row"><div><b>${esc(p.email)}</b><small>₹${p.amount} · UTR ${esc(p.utr)}${p.createdAt?' · '+p.createdAt.toDate().toLocaleDateString():''}</small></div></div>`).join('')).join(''):'<p>No purchases yet.</p>'});
  unsub=onSnapshot(collection(db,'courses'),snap=>{
   courses={};snap.docs.forEach(d=>courses[d.id]=d.data());
   $('list').innerHTML=snap.empty?'<p>No courses yet.</p>':snap.docs.map((d,i)=>{const c=d.data();
