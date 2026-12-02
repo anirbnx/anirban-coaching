@@ -108,6 +108,12 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
 .dots{display:flex;justify-content:center;gap:6px;margin-bottom:18px}.dots i{width:7px;height:7px;border-radius:50%;background:#c9cfe0;transition:all .3s}.dots i.on{background:var(--gold);width:18px;border-radius:9px}
 .ns{margin:14px 0 8px;color:var(--mute);font-size:13px}
 @media(min-width:768px){#appView{max-width:760px}.qa{gap:16px}}
+.tb{display:flex;align-items:center;gap:10px;background:var(--gold);color:var(--ink);margin:-20px -20px 14px;padding:14px 16px;border-radius:0 0 24px 24px;box-shadow:0 8px 24px #fca31155}
+.tb b{flex:1;font-size:18px;display:flex;align-items:center;gap:8px}.tb img{width:30px;height:30px}.tb .ib{background:#ffffff66;box-shadow:none;color:var(--ink)}
+.hello{font-size:24px;margin:4px 0 12px}
+.lb{background:#f0553a;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.45}}.up{color:#d98400;font-size:12px;font-weight:700}
+.vbox iframe.lv2{top:0;height:100%}.shield.top{inset:0 0 auto 0;height:52px}.lnote{padding:8px 12px;font-size:12px;color:#fff;background:#0c1426}
+.verr{position:absolute;inset:0;z-index:4;display:grid;place-content:center;text-align:center;padding:16px;background:#000;color:#fff;font-size:14px}
 .vp{margin-bottom:14px;border-radius:16px;overflow:hidden;background:#000}
 .vbox{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
 .vbox iframe{position:absolute;left:0;top:-30%;width:100%;height:160%;border:0;margin:0!important;aspect-ratio:auto!important;border-radius:0!important}
@@ -189,7 +195,7 @@ function renderHome(){
 async function loadMine(s){en={};s.docs.forEach(d=>en[d.id]=d.data());
  const c={},t={};
  await Promise.all(s.docs.map(async d=>{try{let x=await getDoc(doc(db,'courses',d.id));if(x.exists())c[d.id]=x.data();else{x=await getDoc(doc(db,'items',d.id));if(x.exists())t[d.id]=x.data()}}catch{}}));
- mc=c;mi=t;mReady=true;renderHome();loadAll();draw();
+ mc=c;mi=t;mReady=true;Object.keys(c).forEach(id=>watch(id,true));renderHome();loadAll();draw();
 }
 function render(snap){cs={};snap.docs.forEach(d=>cs[d.id]=d.data());renderHome();loadAll();draw()}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderHome()};
@@ -230,10 +236,11 @@ let yt=null,vint=null,ytReady=null,vmv=null;
 function moveWm(){const w=$('vwm');if(!w)return;const b=w.parentElement;w.style.opacity=0;setTimeout(()=>{if(!$('vwm'))return;w.style.left=Math.random()*Math.max(0,b.clientWidth-w.offsetWidth)+'px';w.style.top=Math.random()*Math.max(0,b.clientHeight-w.offsetHeight)+'px';w.style.opacity=.8},800)}
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function loadYT(){return ytReady||(ytReady=new Promise(r=>{if(window.YT&&YT.Player)return r();const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);window.onYouTubeIframeAPIReady=r}))}
-async function playVideo(v){
+async function playVideo(v,live){
+ if(live){clearInterval(vint);yt=null;$('player').innerHTML=`<div class="vp"><div class="vbox"><iframe class="lv2" src="https://www.youtube-nocookie.com/embed/${v}?autoplay=1&playsinline=1&rel=0&modestbranding=1&origin=${encodeURIComponent(location.origin)}" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe><div class="shield top"></div><div class="mw" id="vwm"></div></div><p class="lnote">If you see a black screen, the class has not started yet. It will play when the teacher goes live.</p></div>`;$('vwm').textContent=auth.currentUser.email;clearInterval(vmv);moveWm();vmv=setInterval(moveWm,5000);return}
  await loadYT();clearInterval(vint);yt=null;
  $('player').innerHTML='<div class="vp"><div class="vbox"><div id="yt"></div><div class="shield" id="vs"></div><div class="mw" id="vwm"></div></div><div class="vc"><button id="vpp">▶</button><input type="range" id="vsk" min="0" max="1000" value="0"><span id="vt">0:00</span><button id="vsp">1x</button><button id="vfs">⛶</button></div></div>';
- yt=new YT.Player('yt',{videoId:v,host:'https://www.youtube-nocookie.com',playerVars:{controls:0,disablekb:1,modestbranding:1,rel:0,iv_load_policy:3,fs:0,playsinline:1},events:{onStateChange:e=>{$('vpp').textContent=e.data===1?'⏸':'▶'}}});
+ yt=new YT.Player('yt',{videoId:v,host:'https://www.youtube-nocookie.com',playerVars:{controls:0,disablekb:1,modestbranding:1,rel:0,iv_load_policy:3,fs:0,playsinline:1},events:{onError:()=>{const b=document.querySelector('.vbox');if(b)b.insertAdjacentHTML('beforeend','<div class="verr">This video cannot be played in the app. Please contact your teacher.</div>')},onStateChange:e=>{$('vpp').textContent=e.data===1?'⏸':'▶'}}});
  $('vwm').textContent=auth.currentUser.email;clearInterval(vmv);moveWm();vmv=setInterval(moveWm,5000);
  const pp=()=>yt.getPlayerState()===1?yt.pauseVideo():yt.playVideo();
  $('vpp').onclick=pp;let lt=0,pt=0;
@@ -296,14 +303,14 @@ async function openCourse0(id){
  loadTests(id);
  $('lessons').onclick=e=>{const b=e.target.closest('.lesson');if(!b)return;const l=ls[b.dataset.i];markDone(id,c,l);
   if(l.type==='pdf'){const g=(l.url.match(/\/d\/([\w-]+)/)||l.url.match(/[?&]id=([\w-]+)/)||[])[1];if(g){$('player').innerHTML=`<iframe class="doc" src="https://drive.google.com/file/d/${g}/preview"></iframe>`;$('player').scrollIntoView({behavior:'smooth'})}else window.open(l.url,'_blank')}
-  else{const v=ytId(l.url);if(v)playVideo(v);else $('player').innerHTML='<p class="empty">This video link is not valid.</p>';$('player').scrollIntoView({behavior:'smooth'})}};
+  else{const v=ytId(l.url);if(v)playVideo(v,l.type==='live');else $('player').innerHTML='<p class="empty">This video link is not valid.</p>';$('player').scrollIntoView({behavior:'smooth'})}};
 }
 
 const IC={home:'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z|M20 17v4H6.5A2.5 2.5 0 0 1 4 18.5',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2|M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9|M13.7 21a2 2 0 0 1-3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z|M21 21l-4.3-4.3',back:'M19 12H5|M12 19l-7-7 7-7',live:'M3 4h18v12H3z|M8 20h8|M12 16v4|M10 7.5l5 2.5-5 2.5z',video:'M3 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3z|M17 10l5-3v10l-5-3',exam:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z|M14 3v6h6|M8 13h8|M8 17h5',file:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z|M14 3v6h6',clip:'M9 3h6v4H9z|M7 5H5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2|M8 12h8|M8 16h6',chart:'M5 21V10|M12 21V3|M19 21v-7',cam:'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z|M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',play:'M6 4l14 8-14 8z',star:'M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z',gift:'M20 12v10H4V12|M2 7h20v5H2z|M12 22V7|M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7z|M12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z',timer:'M12 22a9 9 0 1 0 0-18 9 9 0 0 0 0 18z|M12 8v4l3 2|M9 2h6'};
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n].split('|').map(d=>`<path d="${d}"/>`).join('')}</svg>`;
 $('bnav').innerHTML=[['home','Home'],['mine','My Courses','book'],['profile','Profile','user']].map(([k,l,i])=>`<button data-go="${k}">${ic(i||k,22)}${l}</button>`).join('');
 const QA=[['live','Live Classes','live','a'],['recorded','Recorded Classes','video','b'],['paid','Paid Courses','star','d'],['free','Free Courses','gift','f'],['pmock','Paid Mock','exam','c'],['lmock','Live Mock','timer','b'],['study','Study Material','file','e'],['series','Test Series','clip','a'],['results','Results','chart','f']];
-const TT={paid:'Paid Courses',free:'Free Courses',live:'Live Classes',recorded:'Recorded Classes',pmock:'Paid Mock Tests',lmock:'Live Mock Tests',study:'Study Material',series:'Test Series',results:'Results'};
+const TT={browse:'Explore courses',paid:'Paid Courses',free:'Free Courses',live:'Live Classes',recorded:'Recorded Classes',pmock:'Mock Tests',lmock:'Live Mock Test',study:'PDF Notes',series:'Test Series',results:'Results',search:'Search'};
 let notices=[],mk='paid',en={},un=[],me={},prog={},last=null,results=[],lc={},tc={},page='home',mq='',mf='all',bf='paid',mReady=false,mErr=false;
 const ea=s=>esc(s).replace(/"/g,'&quot;');
 const cT=id=>(mc[id]||cs[id]||{}).title||'';
@@ -319,21 +326,29 @@ const mcard=(id,c,own)=>{const p=pct(id);return `<div class="mc" data-open="${id
 const resRow=r=>{const p=Math.round(r.score/r.total*100);return `<div class="row2"><span class="lv ${p>=60?'ok':'bad'}">${ic('chart')}</span><div><b>${esc(r.title)}</b><small>Completed · ${dF(r.at)}</small></div><b class="${p>=60?'gr':'rd'}">${p}%</b></div>`};
 async function lessonsOf(id){if(lc[id])return lc[id];const col=collection(db,'courses',id,'lessons');let s;try{s=await getDocs(col)}catch{try{s=await getDocs(query(col,where('isFree','==',true)))}catch{s=null}}return lc[id]=s?s.docs.map(d=>({id:d.id,...d.data()})):[]}
 const open_ids=()=>[...Object.keys(mc),...Object.keys(cs).filter(k=>!(cs[k].price>0))];
-async function loadAll(){await Promise.all(open_ids().map(lessonsOf));draw()}
-function lives(past){const a=[],n=Date.now()-72e5;Object.entries(lc).forEach(([id,ls])=>ls.forEach(l=>{if(l.type==='live'&&l.startsAt)a.push({...l,cid:id,ctitle:cT(id)})}));return a.filter(l=>past?Date.parse(l.startsAt)<n:Date.parse(l.startsAt)>=n).sort((x,y)=>past?Date.parse(y.startsAt)-Date.parse(x.startsAt):Date.parse(x.startsAt)-Date.parse(y.startsAt))}
-const liveRow=l=>`<div class="row2" data-open="${l.cid}" data-focus="${l.id}"><span class="lv">${ic('live')}</span><div><b>${esc(l.title)}</b><small>${esc(l.ctitle)} · ${dF(l.startsAt)}</small></div></div>`;
+let lw={};
+function watch(id,force){if(lw[id]){if(!force)return;lw[id]()}
+ const col=collection(db,'courses',id,'lessons'),fn=s=>{lc[id]=s.docs.map(d=>({id:d.id,...d.data()}));draw()};
+ lw[id]=onSnapshot(col,fn,()=>{lw[id]=onSnapshot(query(col,where('isFree','==',true)),fn,()=>{lc[id]=[]})})}
+function loadAll(){open_ids().forEach(id=>watch(id))}
+setInterval(()=>{if(page==='live')draw()},30000);
+function lives(past){const a=[],n=Date.now()-108e5;Object.entries(lc).forEach(([id,ls])=>ls.forEach(l=>{if(l.type==='live'&&l.startsAt)a.push({...l,cid:id,ctitle:cT(id)})}));return a.filter(l=>past?Date.parse(l.startsAt)<n:Date.parse(l.startsAt)>=n).sort((x,y)=>past?Date.parse(y.startsAt)-Date.parse(x.startsAt):Date.parse(x.startsAt)-Date.parse(y.startsAt))}
+const liveTag=l=>{const t=Date.parse(l.startsAt),n=Date.now();return n>=t&&n<t+108e5?'<span class="lb">LIVE NOW</span>':n<t?'<span class="up">Starts '+dF(l.startsAt)+'</span>':'Ended'};
+const liveRow=l=>`<div class="row2" data-open="${l.cid}" data-focus="${l.id}"><span class="lv">${ic('live')}</span><div><b>${esc(l.title)}</b><small>${esc(l.ctitle)}</small><small>${liveTag(l)}</small></div></div>`;
+const TILES=[['paid','Paid Courses','book'],['free','Free Courses','book'],['live','Live Classes','live'],['recorded','Recorded Classes','video'],['pmock','Mock Tests','exam'],['lmock','Live Mock Test','clip'],['study','PDF Notes','file'],['series','Test Series','clip'],['results','Results','chart'],['mine','My Courses','book'],['search','Search','search'],['act:notif','Notifications','bell']];
 function homePage(){
- const mine=Object.entries(mc),up=lives(false),ex=Object.entries(cs).filter(([id])=>!mc[id]),h=new Date().getHours();
+ const mine=Object.entries(mc),up=lives(false),pd=Object.entries(cs).filter(([id,c])=>c.price>0&&!mc[id]),fr=Object.entries(cs).filter(([,c])=>!(c.price>0));
  const hs=a=>`<div class="hs">${a.map(([id,c])=>`<div class="hc" data-open="${id}"><div class="mt">${thumb(c)}</div><b>${esc(c.title)}</b>${mc[id]?bar(pct(id))+`<small>${pct(id)}% complete</small>`:`<span class="price">${price(c)}</span>`}</div>`).join('')}</div>`;
- return `<div class="hd"><div><small>${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}</small><h1>Hello, ${esc(first()||'Student')} 👋</h1></div><div class="hr"><button class="ib" data-act="notif" aria-label="Notifications">${ic('bell')}${unread()?`<b class="cnt">${unread()>9?'9+':unread()}</b>`:''}</button><button class="ib av" data-go="profile" aria-label="Profile">${avatar()}</button></div></div>
+ return `<div class="tb"><b><img src="icon.svg" alt="">Anirban Coaching</b><button class="ib" data-go="search" aria-label="Search">${ic('search')}</button><button class="ib" data-act="notif" aria-label="Notifications">${ic('bell')}${unread()?'<i class="dot"></i>':''}</button></div>
+ <h1 class="hello">Hello, ${esc(first()||'Student')}</h1>
  ${carousel()}
- <div class="qa">${QA.map(([k,l,i,c],n)=>`<button class="c${c}" data-go="${k}" style="animation-delay:${n*60}ms"><span>${ic(i,26)}</span>${l}</button>`).join('')}</div>
+ <div class="qa">${TILES.map(([k,l,i],n)=>`<button class="c${'abcdef'[n%6]}" ${k.startsWith('act:')?`data-act="${k.slice(4)}"`:`data-go="${k}"`} style="animation-delay:${n*40}ms"><span>${ic(i,26)}</span>${l}</button>`).join('')}</div>
  ${last&&(mc[last.courseId]||cs[last.courseId])?`<h3 class="sec">Continue learning</h3><div class="cl" data-open="${last.courseId}" data-focus="${last.lessonId}"><div><small>${esc(last.courseTitle)}</small><b>${esc(last.lessonTitle)}</b>${bar(pct(last.courseId))}<small>${pct(last.courseId)}% complete</small></div><span class="rs">${ic('play',18)}</span></div>`:''}
  ${mine.length?`<div class="sh"><h3 class="sec">My courses</h3><button data-go="mine">See all</button></div>${hs(mine.slice(0,6))}`:''}
- ${up.length?`<h3 class="sec">Upcoming live classes</h3>${up.slice(0,3).map(liveRow).join('')}`:''}
+ ${up.length?`<h3 class="sec">Live classes</h3>${up.slice(0,3).map(liveRow).join('')}`:''}
  <h3 class="sec">Recent activity</h3>${results.length?results.slice(0,3).map(resRow).join(''):'<p class="empty sm">Your test results will appear here.</p>'}
- ${(a=>a.length?`<div class="sh"><h3 class="sec">Paid Courses</h3><button data-go="paid">See all</button></div>${hs(a.slice(0,6))}`:'')(ex.filter(([,c])=>c.price>0))}
- ${(a=>a.length?`<div class="sh"><h3 class="sec">Free Courses</h3><button data-go="free">See all</button></div>${hs(a.slice(0,6))}`:'')(ex.filter(([,c])=>!(c.price>0)))}`;
+ ${pd.length?`<div class="sh"><h3 class="sec">Paid courses</h3><button data-go="paid">See all</button></div>${hs(pd.slice(0,6))}`:''}
+ ${fr.length?`<div class="sh"><h3 class="sec">Free courses</h3><button data-go="free">See all</button></div>${hs(fr.slice(0,6))}`:''}`;
 }
 function minePage(){return `<h1 class="pt">My courses</h1><div class="sb">${ic('search',18)}<input id="mq" placeholder="Search my courses" value="${ea(mq)}"></div><div class="chips">${[['all','All'],['prog','In progress'],['done','Completed'],['other','Tests & PDFs']].map(([k,l])=>`<button data-f="${k}" class="${mf===k?'on':''}">${l}</button>`).join('')}</div><div id="mlist"></div>`}
 function mineList(){const L=$('mlist');if(!L)return;$('mq').oninput=e=>{mq=e.target.value;mineList()};
@@ -346,7 +361,13 @@ function mineList(){const L=$('mlist');if(!L)return;$('mq').oninput=e=>{mq=e.tar
 function coursesPage(paid){const a=Object.entries(cs).filter(([,c])=>paid?c.price>0:!(c.price>0));return a.map(([id,c])=>mcard(id,c,false)).join('')||'<p class="empty">No courses here yet.</p>'}
 function livePage(){const u=lives(false),p=lives(true);return (u.length?'<h3 class="sec">Upcoming</h3>'+u.map(liveRow).join(''):'<p class="empty">No upcoming live classes.</p>')+(p.length?'<h3 class="sec">Earlier</h3>'+p.slice(0,15).map(liveRow).join(''):'')}
 function recPage(){const a=[];Object.entries(lc).forEach(([id,ls])=>ls.forEach(l=>{if(l.type!=='live'&&l.type!=='pdf')a.push({...l,cid:id})}));return a.length?a.map(l=>`<div class="row2" data-open="${l.cid}" data-focus="${l.id}"><span class="lv">${ic('video')}</span><div><b>${esc(l.title)}</b><small>${esc(cT(l.cid))}${l.chapter?' · '+esc(l.chapter):''}</small></div></div>`).join(''):'<p class="empty">No recorded classes available yet.</p>'}
-function itemsPage(kind){const a=Object.entries({...its,...mi}).filter(([,t])=>t.kind===kind&&alive(t));return a.map(([id,t],i)=>iCard(id,t,i,mi[id]?(isExp(id)?'Expired':'Unlocked'):undefined)).join('')||'<p class="empty">Nothing here yet. Check back soon.</p>'}
+function itemsPage(kind){const a=Object.entries({...its,...mi}).filter(([,t])=>t.kind===kind&&!t.live);return a.map(([id,t],i)=>iCard(id,t,i,mi[id]?(isExp(id)?'Expired':'Unlocked'):undefined)).join('')||'<p class="empty">Nothing here yet. Check back soon.</p>'}
+let sq='';
+function searchPage(){return `<div class="sb">${ic('search',18)}<input id="sq" placeholder="Search courses, tests, notes" value="${ea(sq)}"></div><div id="sres"></div>`}
+function searchList(){const L=$('sres'),q=sq.toLowerCase().trim();$('sq').oninput=e=>{sq=e.target.value;searchList()};
+ if(!q){L.innerHTML='<p class="empty sm">Type to search.</p>';return}
+ const c=Object.entries({...cs,...mc}).filter(([,x])=>x.title.toLowerCase().includes(q)),t=Object.entries({...its,...mi}).filter(([,x])=>x.title.toLowerCase().includes(q));
+ L.innerHTML=c.map(([id,x])=>mcard(id,x,!!mc[id])).join('')+t.map(([id,x],i)=>iCard(id,x,i)).join('')||'<p class="empty">No results found.</p>'}
 function seriesPage(){return '<div id="slist"><p class="empty">Loading…</p></div>'}
 async function loadSeries(){
  const all=await Promise.all(open_ids().map(async id=>{if(tc[id])return tc[id];const col=collection(db,'courses',id,'tests');let s;try{s=await getDocs(col)}catch{try{s=await getDocs(query(col,where('isFree','==',true)))}catch{s=null}}return tc[id]=s?s.docs.map(d=>({...d.data(),cid:id})):[]}));
@@ -382,10 +403,10 @@ async function notif(){let ps=[];try{ps=(await getDocs(query(collection(db,'paym
  me.seenNotices=Date.now();updateDoc(doc(db,'users',auth.currentUser.uid),{seenNotices:me.seenNotices}).catch(()=>{});draw()}
 function act(a){if(a==='notif')notif();else if(a==='photo')$('pf').click();else if(a==='logout')signOut(auth);else if(a==='edit')$('pdv').innerHTML=pedit();else if(a==='cancel')draw();else if(a==='save')saveProfile();else if(a==='bp'){bf='paid';draw()}else if(a==='bf'){bf='free';draw()}else if(a==='mkp'){mk='paid';draw()}else if(a==='mkf'){mk='free';draw()}}
 function draw(){if($('appView').hidden||!auth.currentUser)return;
- const S={home:homePage,mine:minePage,profile:profilePage,paid:()=>coursesPage(true),free:()=>coursesPage(false),pmock:mockPage,lmock:lmockPage,live:livePage,recorded:recPage,study:()=>itemsPage('note'),series:seriesPage,results:resPage},sub=!['home','mine','profile'].includes(page);
+ const S={home:homePage,mine:minePage,profile:profilePage,paid:()=>coursesPage(true),free:()=>coursesPage(false),pmock:mockPage,lmock:lmockPage,live:livePage,recorded:recPage,study:()=>itemsPage('note'),search:searchPage,series:seriesPage,results:resPage},sub=!['home','mine','profile'].includes(page);
  $('screen').innerHTML=(sub?`<div class="ph-head"><button class="ib" data-go="home" aria-label="Back">${ic('back')}</button><h2>${TT[page]}</h2></div>`:'')+(S[page]||homePage)();
  document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.go===(sub?'home':page)));
- if(page==='mine')mineList();if(page==='series')loadSeries();if(page==='profile'&&$('pf'))$('pf').onchange=e=>e.target.files[0]&&setPhoto(e.target.files[0])}
+ if(page==='mine')mineList();if(page==='series')loadSeries();if(page==='search'){searchList();$('sq').focus()}if(page==='profile'&&$('pf'))$('pf').onchange=e=>e.target.files[0]&&setPhoto(e.target.files[0])}
 function go(p){page=p;draw();scrollTo(0,0)}
 $('screen').onclick=e=>{const t=e.target.closest('[data-go],[data-open],[data-item],[data-act],[data-f]');if(!t)return;const d=t.dataset;if(d.go)go(d.go);else if(d.open)openCourse(d.open,d.focus);else if(d.item)openItem(d.item);else if(d.f){mf=d.f;go('mine')}else act(d.act)};
 $('bnav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
@@ -393,7 +414,7 @@ new MutationObserver(()=>{$('bnav').hidden=$('appView').hidden;if(!$('appView').
 async function openCourse(id,focus){await openCourse0(id);if(!focus)return;const L=(await lessonsOf(id)).slice().sort((a,b)=>(a.order||0)-(b.order||0)),i=L.findIndex(l=>l.id===focus),b=document.querySelector('#lessons .lesson[data-i="'+i+'"]');if(b){const d=b.closest('details');if(d)d.open=true;b.click()}}
 function markDone(id,c,l){const u=auth.currentUser;if(!u)return;setDoc(doc(db,'users',u.uid,'progress',id),{done:arrayUnion(l.id)},{merge:true}).catch(()=>{});setDoc(doc(db,'users',u.uid,'progress','_last'),{courseId:id,courseTitle:c.title,lessonId:l.id,lessonTitle:l.title,at:Date.now()}).catch(()=>{})}
 function saveResult(title,score,total){const u=auth.currentUser;if(u)addDoc(collection(db,'users',u.uid,'results'),{title,score,total,at:Date.now()}).catch(()=>{})}
-function stopData(){un.forEach(f=>f());un=[];me={};notices=[];prog={};last=null;results=[];lc={};tc={};mReady=false;mErr=false}
+function stopData(){un.forEach(f=>f());un=[];Object.values(lw).forEach(f=>f());lw={};me={};notices=[];prog={};last=null;results=[];lc={};tc={};mReady=false;mErr=false}
 function startData(u){stopData();page='home';
  getDoc(doc(db,'users',u.uid)).then(s=>{me=s.data()||{};draw()}).catch(()=>{});
  un.push(onSnapshot(collection(db,'users',u.uid,'progress'),s=>{prog={};last=null;s.docs.forEach(d=>d.id==='_last'?last=d.data():prog[d.id]=d.data());draw()},()=>{}));
