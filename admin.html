@@ -52,9 +52,9 @@ label input{width:auto;margin:0}
   <button class="sm" id="cancel" hidden style="margin:10px 0 0">Cancel edit</button>
  </div>
  <div class="box"><h2>All courses</h2><div id="list"></div></div>
- <div class="box"><h2>Mock tests &amp; PDF notes</h2><select id="ik"><option value="note">PDF note</option><option value="test">Mock test</option><option value="live">Live mock (deleted automatically after 24 hours)</option></select><input id="it" placeholder="Title"><input id="ip" type="number" min="0" placeholder="Price in ₹ (0 = free)"><input id="iv" type="number" min="0" placeholder="Validity in days (0 = lifetime)"><input id="iu" placeholder="PDF link (Google Drive, Anyone with the link)"><input id="idu" type="number" placeholder="Time in minutes (e.g. 30)" hidden><textarea id="iq" rows="8" placeholder="Q: What is 2+2?&#10;A) 3&#10;B) 4&#10;Ans: B&#10;&#10;Q: Next question..." hidden></textarea><button class="btn" id="isave">Save</button><div id="il"></div></div>
+ <div class="box"><h2>Mock tests &amp; PDF notes</h2><select id="ik"><option value="note">PDF note</option><option value="test">Mock test</option><option value="live">Live mock (deleted automatically after 24 hours)</option></select><input id="it" placeholder="Title"><input id="ip" type="number" min="0" placeholder="Price in ₹ (0 = free)"><input id="iv" type="number" min="0" placeholder="Validity in days (0 = lifetime)"><input id="iu" placeholder="PDF link (Google Drive, Anyone with the link)"><input id="idu" type="number" placeholder="Time in minutes (e.g. 30)" hidden><select id="iex" hidden><option value="">Exam (optional)</option><option>SSC CGL</option><option>SSC CHSL</option><option>SSC MTS</option><option>SSC GD</option><option>State Exam</option><option>Railway</option><option>Other</option></select><input id="imk" type="number" step="0.25" min="0" placeholder="Marks per correct answer (default 1)" hidden><input id="ing" type="number" step="0.05" min="0" placeholder="Negative marks per wrong answer (e.g. 0.25, default 0)" hidden><button class="sm" type="button" data-load="iq" id="iqb" hidden>Load questions from a .txt file</button><textarea id="iq" rows="8" placeholder="Q: What is 2+2?&#10;A) 3&#10;B) 4&#10;Ans: B&#10;&#10;Q: Next question..." hidden></textarea><button class="btn" id="isave">Save</button><div id="il"></div></div>
  <div class="box" id="lbox" hidden><div class="top"><h2 id="lt">Lessons</h2><button class="sm" id="lclose">Close</button></div><input id="lc" list="chs" placeholder="Chapter name (e.g. Chapter 1: Number System)"><datalist id="chs"></datalist><input id="lti" placeholder="Lesson title"><select id="lty"><option value="video">Video (YouTube link)</option><option value="pdf">PDF or notes link</option><option value="live">Live class (YouTube live link)</option></select><input id="lu" placeholder="Link"><input id="ld" type="datetime-local" hidden><input id="lo" type="number" placeholder="Order (1, 2, 3…)"><label><input type="checkbox" id="lf"> Free preview for everyone</label><button class="btn" id="lsave">Add lesson</button><div id="ll"></div></div>
- <div class="box" id="tbox" hidden><div class="top"><h2 id="tt">Mock tests</h2><button class="sm" id="tclose">Close</button></div><input id="tti" placeholder="Test title"><input id="tdu" type="number" placeholder="Time in minutes (e.g. 30)"><textarea id="tq" rows="10" placeholder="Q: What is 2+2?&#10;A) 3&#10;B) 4&#10;C) 5&#10;D) 6&#10;Ans: B&#10;&#10;Q: Next question..."></textarea><label><input type="checkbox" id="tf"> Free preview for everyone</label><button class="btn" id="tsave">Add test</button><div id="tl"></div></div>
+ <div class="box" id="tbox" hidden><div class="top"><h2 id="tt">Mock tests</h2><button class="sm" id="tclose">Close</button></div><input id="tti" placeholder="Test title"><input id="tdu" type="number" placeholder="Time in minutes (e.g. 30)"><input id="tmk" type="number" step="0.25" min="0" placeholder="Marks per correct answer (default 1)"><input id="tng" type="number" step="0.05" min="0" placeholder="Negative marks per wrong answer (default 0)"><button class="sm" type="button" data-load="tq">Load questions from a .txt file</button><textarea id="tq" rows="10" placeholder="Q: What is 2+2?&#10;A) 3&#10;B) 4&#10;C) 5&#10;D) 6&#10;Ans: B&#10;&#10;Q: Next question..."></textarea><label><input type="checkbox" id="tf"> Free preview for everyone</label><button class="btn" id="tsave">Add test</button><div id="tl"></div></div>
 </div>
 </div>
 <script type="module">
@@ -86,33 +86,36 @@ let iun=null,nun=null;
 $('nsend').onclick=async()=>{const t=$('nt').value.trim();if(!t)return alert('Enter a title.');await addDoc(collection(db,'notices'),{title:t,body:$('nb').value.trim(),courseId:$('nc').value,at:Date.now()});$('nt').value='';$('nb').value=''};
 $('nl').onclick=async e=>{const b=e.target.closest('[data-nid]');if(b&&confirm('Delete this notification?'))await deleteDoc(doc(db,'notices',b.dataset.nid))};
 $('buyers').onclick=async e=>{const b=e.target.closest('[data-ext]');if(!b)return;const p=pays[b.dataset.ext],d=Number(prompt('Extend by how many days?','30'));if(!d||d<=0)return;const ex=Math.max(p.expiresAt,Date.now())+d*864e5;await updateDoc(doc(db,'users',p.uid,'enrolled',p.courseId),{expiresAt:ex});await updateDoc(doc(db,'payments',b.dataset.ext),{expiresAt:ex})};
-$('ik').onchange=()=>{const t=$('ik').value!=='note';$('iu').hidden=t;$('idu').hidden=!t;$('iq').hidden=!t};
+$('ik').onchange=()=>{const t=$('ik').value!=='note';$('iu').hidden=t;$('idu').hidden=!t;$('iq').hidden=!t;['iex','imk','ing','iqb'].forEach(x=>$(x).hidden=!t)};
 $('isave').onclick=async()=>{
  const t=$('it').value.trim();if(!t)return alert('Enter a title.');
  const lv=$('ik').value==='live',test=$('ik').value!=='note',r=doc(collection(db,'items')),meta={kind:test?'test':'note',...(lv?{live:true,expireAt:Date.now()+864e5}:{}),title:t,price:Number($('ip').value)||0,validityDays:Number($('iv').value)||0,isPublished:true,createdAt:serverTimestamp()};let content;
  if(test){const qs=parseQ($('iq').value);const bad=qs.findIndex(q=>!q.q||q.options.length<2||q.options.some(o=>!o)||q.answer<0||q.answer>=q.options.length);
   if(!$('iq').value.trim()||bad>=0)return alert('Question '+(bad+1)+' has a problem. Each question needs 2 or more options and an Ans line.');
-  content={questions:qs};meta.count=qs.length;meta.duration=Number($('idu').value)||30}
+  meta.exam=$('iex').value;meta.marks=Number($('imk').value)||1;meta.neg=Number($('ing').value)||0;content={questions:qs,marks:meta.marks,neg:meta.neg};meta.count=qs.length;meta.duration=Number($('idu').value)||30}
  else{if(!$('iu').value.trim())return alert('Enter the PDF link.');content={url:$('iu').value.trim()}}
  await setDoc(doc(db,'items',r.id,'content','main'),content);await setDoc(r,meta);if(lv)addDoc(collection(db,'notices'),{title:'Live mock test is live',body:t+' · open for 24 hours',at:Date.now()});
- ['it','ip','iv','iu','idu','iq'].forEach(i=>$(i).value='')};
+ ['it','ip','iv','iu','idu','iq','imk','ing','iex'].forEach(i=>$(i).value='')};
 $('il').onclick=async e=>{const b=e.target.closest('[data-iid]');if(b&&confirm('Delete this item?')){await deleteDoc(doc(db,'items',b.dataset.iid,'content','main'));await deleteDoc(doc(db,'items',b.dataset.iid))}};
 let tid=null,tun=null;
 $('lty').onchange=()=>{$('ld').hidden=$('lty').value!=='live'};
 function openTests(id){tid=id;$('tt').textContent='Mock tests: '+courses[id].title;$('tbox').hidden=false;$('tbox').scrollIntoView({behavior:'smooth'});if(tun)tun();
  tun=onSnapshot(collection(db,'courses',id,'tests'),s=>{$('tl').innerHTML=s.docs.length?s.docs.map(d=>{const t=d.data();return `<div class="row"><div><b>${esc(t.title)}</b><small>${t.questions.length} questions · ${t.duration} min${t.isFree?' · Free preview':''}</small></div><button class="sm del" data-tid="${d.id}">Delete</button></div>`}).join(''):'<p>No tests yet.</p>'})}
-function parseQ(txt){return txt.trim().split(/\n\s*\n/).map(b=>{const L=b.trim().split('\n').map(x=>x.trim()).filter(Boolean);
- const sp=s=>s.split('||').map(z=>z.trim());const [q,q2]=sp((L[0]||'').replace(/^Q[:.)]?\s*/i,''));const opts=[],o2=[];let ans=-1;
- L.slice(1).forEach(x=>{const m=x.match(/^([A-D])[).:]\s*(.+)$/i);if(m){const k=m[1].toUpperCase().charCodeAt(0)-65,p=sp(m[2]);opts[k]=p[0];o2[k]=p[1]||''}const a=x.match(/^Ans(?:wer)?[:.]?\s*([A-D])/i);if(a)ans=a[1].toUpperCase().charCodeAt(0)-65});
- return {q,options:Array.from(opts),answer:ans,...(q2?{q2,options2:Array.from(o2,x=>x||'')}:{})}})}
+function parseQ(txt){let sec='';const out=[];
+ txt.trim().split(/\n\s*\n/).forEach(b=>{let L=b.trim().split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return;
+  const m0=L[0].match(/^Section\s*[:\-]\s*(.+)$/i);if(m0){sec=m0[1].trim();L=L.slice(1);if(!L.length)return}
+  const sp=s=>s.split('||').map(z=>z.trim());const [q,q2]=sp(L[0].replace(/^Q[:.)]?\s*/i,''));const opts=[],o2=[];let ans=-1;
+  L.slice(1).forEach(x=>{const m=x.match(/^([A-D])[).:]\s*(.+)$/i);if(m){const k=m[1].toUpperCase().charCodeAt(0)-65,p=sp(m[2]);opts[k]=p[0];o2[k]=p[1]||''}const a2=x.match(/^Ans(?:wer)?[:.]?\s*([A-D])/i);if(a2)ans=a2[1].toUpperCase().charCodeAt(0)-65});
+  out.push({q,options:Array.from(opts),answer:ans,sec,...(q2?{q2,options2:Array.from(o2,x=>x||'')}:{})})});
+ return out}
 $('tclose').onclick=()=>{$('tbox').hidden=true;if(tun){tun();tun=null}};
 $('tsave').onclick=async()=>{
  if(!$('tti').value.trim())return alert('Enter the test title.');
  const qs=parseQ($('tq').value);
  const bad=qs.findIndex(q=>!q.q||q.options.length<2||q.options.some(o=>!o)||q.answer<0||q.answer>=q.options.length);
  if(!$('tq').value.trim()||bad>=0)return alert('Question '+(bad+1)+' has a problem. Each question needs 2 or more options (A, B, C, D) and an Ans line.');
- await addDoc(collection(db,'courses',tid,'tests'),{title:$('tti').value.trim(),duration:Number($('tdu').value)||30,questions:qs,isFree:$('tf').checked,order:Date.now()});
- $('tti').value='';$('tq').value='';$('tf').checked=false};
+ await addDoc(collection(db,'courses',tid,'tests'),{title:$('tti').value.trim(),duration:Number($('tdu').value)||30,questions:qs,marks:Number($('tmk').value)||1,neg:Number($('tng').value)||0,isFree:$('tf').checked,order:Date.now()});
+ $('tti').value='';$('tq').value='';$('tmk').value='';$('tng').value='';$('tf').checked=false};
 $('tl').onclick=async e=>{const b=e.target.closest('[data-tid]');if(b&&confirm('Delete this test?'))await deleteDoc(doc(db,'courses',tid,'tests',b.dataset.tid))};
 let lid=null,lun=null,pays={},punsub=null;
 $('upisave').onclick=async()=>{const v=$('upi').value.trim();if(!v.includes('@'))return alert('Enter a valid UPI ID like name@upi.');await setDoc(doc(db,'settings','payment'),{upiId:v});alert('UPI ID saved.')};
@@ -149,4 +152,7 @@ onAuthStateChanged(auth,async u=>{
    return `<div class="row" style="animation-delay:${i*60}ms"><div><b>${esc(c.title)}</b><small>${c.price>0?'₹'+c.price:'Free'} · ${c.isPublished?'Visible':'Hidden'} · ${c.validityDays>0?c.validityDays+' days':'Lifetime'}</small></div><div><button class="sm" data-a="tog" data-id="${d.id}">${c.isPublished?'Hide':'Show'}</button><button class="sm" data-a="les" data-id="${d.id}">Lessons</button><button class="sm" data-a="tst" data-id="${d.id}">Tests</button><button class="sm" data-a="edit" data-id="${d.id}">Edit</button><button class="sm del" data-a="del" data-id="${d.id}">Delete</button></div></div>`}).join('');
  });
 });
-</script></body></html>
+</script><script>
+document.addEventListener('click',e=>{const b=e.target.closest('[data-load]');if(!b)return;const f=document.createElement('input');f.type='file';f.accept='.txt,text/plain';f.onchange=()=>{const r=new FileReader();r.onload=()=>{document.getElementById(b.dataset.load).value=r.result;alert('Questions loaded. Check them, then tap Save.')};if(f.files[0])r.readAsText(f.files[0],'utf-8')};f.click()});
+</script>
+</body></html>
