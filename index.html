@@ -149,6 +149,9 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
 .pn{display:inline-grid;place-content:center;min-width:36px;height:36px;border-radius:10px;font-weight:700;font-size:13px;background:#c9cfe055;color:var(--tx)}
 .pn.an{background:#1b8a4a;color:#fff}.pn.na{background:#d62839;color:#fff}.pn.mk{background:#7a5af8;color:#fff}.pn.ma{background:#7a5af8;color:#fff;box-shadow:inset 0 0 0 3px #1b8a4a}.pn.cu{outline:3px solid var(--gold)}
 .leg{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12px;margin-bottom:12px}.gh{font-weight:700;margin:10px 0 6px}
+.dl{display:block;text-align:center;text-decoration:none;font-weight:600;color:#d98400}
+.dlc{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:14px;margin:14px 0;text-decoration:none;color:var(--tx);box-shadow:0 4px 14px #14213d14}.dlc div{flex:1}.dlc b{display:block}.dlc small{color:var(--mute)}
+.dla{display:block;text-align:center;text-decoration:none;margin-top:12px}
 </style></head><body>
 <div id="splash"><img src="icon.svg" alt=""><h1>Anirban Coaching</h1></div>
 <div class="wrap" id="authView" hidden>
@@ -161,6 +164,7 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
   <div class="err" id="err"></div>
   <button class="btn" id="go">Log in</button>
   <button class="link" id="swap">New here? Create account</button>
+  <a class="link dl" id="dlink" href="download.html">📱 Download the Android app</a>
  </div>
 </div>
 <div class="wrap" id="appView" hidden>
@@ -366,6 +370,7 @@ setInterval(()=>{if(page==='live')draw()},30000);
 function lives(past){const a=[],n=Date.now()-108e5;Object.entries(lc).forEach(([id,ls])=>ls.forEach(l=>{if(l.type==='live'&&l.startsAt)a.push({...l,cid:id,ctitle:cT(id)})}));return a.filter(l=>past?Date.parse(l.startsAt)<n:Date.parse(l.startsAt)>=n).sort((x,y)=>past?Date.parse(y.startsAt)-Date.parse(x.startsAt):Date.parse(x.startsAt)-Date.parse(y.startsAt))}
 const liveTag=l=>{const t=Date.parse(l.startsAt),n=Date.now();return n>=t&&n<t+108e5?'<span class="lb">LIVE NOW</span>':n<t?'<span class="up">Starts '+dF(l.startsAt)+'</span>':'Ended'};
 const liveRow=l=>`<div class="row2" data-open="${l.cid}" data-focus="${l.id}"><span class="lv">${ic('live')}</span><div><b>${esc(l.title)}</b><small>${esc(l.ctitle)}</small><small>${liveTag(l)}</small></div></div>`;
+const APP=/AnirbanApp/.test(navigator.userAgent);if(APP)$('dlink').hidden=true;
 const TILES=[['paid','Paid Courses','book'],['free','Free Courses','book'],['live','Live Classes','live'],['recorded','Recorded Classes','video'],['pmock','Mock Tests','exam'],['lmock','Live Mock Test','clip'],['study','PDF Notes','file'],['series','Test Series','clip'],['results','Results','chart'],['mine','My Courses','book'],['search','Search','search'],['act:notif','Notifications','bell']];
 function homePage(){
  const mine=Object.entries(mc),up=lives(false),pd=Object.entries(cs).filter(([id,c])=>c.price>0&&!mc[id]),fr=Object.entries(cs).filter(([,c])=>!(c.price>0));
@@ -374,6 +379,7 @@ function homePage(){
  <h1 class="hello">Hello, ${esc(first()||'Student')}</h1>
  ${carousel()}
  <div class="qa">${TILES.map(([k,l,i],n)=>`<button class="c${'abcdef'[n%6]}" ${k.startsWith('act:')?`data-act="${k.slice(4)}"`:`data-go="${k}"`} style="animation-delay:${n*40}ms"><span>${ic(i,26)}</span>${l}</button>`).join('')}</div>
+ ${APP?'':'<a class="dlc" href="download.html"><span class="rs">⬇</span><div><b>Install the Android app</b><small>Free download for Android phones</small></div></a>'}
  ${last&&(mc[last.courseId]||cs[last.courseId])?`<h3 class="sec">Continue learning</h3><div class="cl" data-open="${last.courseId}" data-focus="${last.lessonId}"><div><small>${esc(last.courseTitle)}</small><b>${esc(last.lessonTitle)}</b>${bar(pct(last.courseId))}<small>${pct(last.courseId)}% complete</small></div><span class="rs">${ic('play',18)}</span></div>`:''}
  ${mine.length?`<div class="sh"><h3 class="sec">My courses</h3><button data-go="mine">See all</button></div>${hs(mine.slice(0,6))}`:''}
  ${up.length?`<h3 class="sec">Live classes</h3>${up.slice(0,3).map(liveRow).join('')}`:''}
@@ -406,7 +412,7 @@ async function loadSeries(){
  L.innerHTML=a.length?a.map(t=>`<div class="row2" data-open="${t.cid}"><span class="lv">${ic('clip')}</span><div><b>${esc(t.title)}</b><small>${esc(cT(t.cid))} · ${t.questions.length} questions · ${t.duration} min</small></div></div>`).join(''):'<p class="empty">No test series available yet.</p>'}
 function resPage(){if(!results.length)return '<p class="empty">No results yet. Finish a mock test to see your score here.</p>';const avg=Math.round(results.reduce((t,r)=>t+Math.max(0,r.score/r.total*100),0)/results.length);return `<div class="pcd"><h2>${avg}%</h2><p>Average score · ${results.length} tests</p></div>`+results.map(resRow).join('')}
 function profilePage(){const u=auth.currentUser,j=me.createdAt&&me.createdAt.toDate?me.createdAt.toDate().toLocaleDateString([],{dateStyle:'long'}):'';
- return `<div class="pcd"><div class="avw"><div class="avb">${avatar()}</div><button class="cam" data-act="photo" aria-label="Change photo">${ic('cam',16)}</button><input type="file" id="pf" accept="image/*" hidden></div><h2>${esc(me.name||'Student')}</h2><p>${esc(u.email)}</p></div><div id="pdv">${pview(j)}</div><button class="btn lo" data-act="logout">Log out</button>`}
+ return `<div class="pcd"><div class="avw"><div class="avb">${avatar()}</div><button class="cam" data-act="photo" aria-label="Change photo">${ic('cam',16)}</button><input type="file" id="pf" accept="image/*" hidden></div><h2>${esc(me.name||'Student')}</h2><p>${esc(u.email)}</p></div><div id="pdv">${pview(j)}</div>${APP?'':'<a class="btn dla" href="download.html">📱 Get the Android app</a>'}<button class="btn lo" data-act="logout">Log out</button>`}
 function pview(j){return [['Name',me.name],['Mobile',me.phone],['Registered',j],['State',me.state],['District',me.district],['PIN code',me.pin]].map(([k,v])=>`<div class="prow"><span>${k}</span><b>${esc(v||'Not added')}</b></div>`).join('')+'<button class="btn ed" data-act="edit">Edit profile</button>'}
 function pedit(){return [['name','Name'],['phone','Mobile number'],['state','State'],['district','District'],['pin','PIN code']].map(([k,l])=>`<input id="e_${k}" placeholder="${l}" value="${ea(me[k]||'')}"${k==='pin'?' inputmode="numeric" maxlength="6"':''}>`).join('')+'<button class="btn" data-act="save">Save changes</button><button class="link" data-act="cancel">Cancel</button>'}
 async function saveProfile(){const v={};['name','phone','state','district','pin'].forEach(k=>v[k]=$('e_'+k).value.trim());
