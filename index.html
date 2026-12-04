@@ -141,7 +141,7 @@ header button{background:var(--card);color:var(--tx);padding:9px 14px;border-rad
 
 #twm{display:none}#testView{padding-bottom:150px}
 .tinfo{color:var(--mute);margin:4px 0 10px}
-.tft{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,560px);background:var(--card);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px #14213d22;border-radius:20px 20px 0 0;z-index:5;display:grid;gap:8px}
+.tft{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,560px);background:var(--card);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px #14213d22;border-radius:20px 20px 0 0;z-index:20;display:grid;gap:8px}
 .tft div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tft button{padding:12px 4px;border-radius:12px;background:var(--bg);color:var(--tx);font-weight:600;font-size:13px}
 .tft button[data-a=mark]{background:#7a5af833;color:#7a5af8}.tft button[data-a=next]{background:var(--gold);color:var(--ink)}.tft .sb2{background:#d62839;color:#fff}
@@ -281,7 +281,7 @@ const wmImg=()=>{const e=(auth.currentUser.email||'').replace(/[<>&]/g,'');const
 document.addEventListener('fullscreenchange',()=>{try{if(document.fullscreenElement)screen.orientation.lock('landscape').catch(()=>{});else screen.orientation.unlock()}catch{}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&yt)try{yt.pauseVideo()}catch{}});
 function startTest(t){
- $('detailView').hidden=true;$('testView').hidden=false;scrollTo(0,0);
+ $('appView').hidden=true;$('detailView').hidden=true;$('testView').hidden=false;testLive=true;scrollTo(0,0);
  const Q=t.questions,n=Q.length,ans=Array(n).fill(-1),mkd=Array(n).fill(false),vis=Array(n).fill(false),bi=Q.some(q=>q.q2);
  const MK=t.marks>0?+t.marks:1,NG=t.neg>0?+t.neg:0,secs=[...new Set(Q.map(q=>q.sec||''))].filter(Boolean),hasS=secs.length>1;
  let left=(t.duration||30)*60,done=false,lang=0,viol=0,cur=0,res='';
@@ -302,7 +302,7 @@ function startTest(t){
  const mv=d=>{cur=Math.max(0,Math.min(n-1,cur+d));show();scrollTo(0,0)};
  const submit=()=>{const a=ans.filter(x=>x>=0).length;if(confirm('Answered: '+a+'\nNot answered: '+(n-a)+'\nMarked for review: '+mkd.filter(Boolean).length+'\n\nSubmit the test now?'))finish()};
  const review=()=>{$('tBody').innerHTML=res+'<h3 class="sec">Review answers</h3>'+Q.map((q,i)=>qhtml(i,true)).join('')+'<button class="btn" data-a="exit">Back</button>'};
- const finish=why=>{if(done)return;done=true;clearInterval(tmr);document.removeEventListener('visibilitychange',tvh);
+ const finish=why=>{if(done)return;done=true;testLive=false;clearInterval(tmr);document.removeEventListener('visibilitychange',tvh);
   const S={};let ok=0,wr=0;Q.forEach((q,i)=>{const k=q.sec||'All',o=S[k]||(S[k]={n:0,c:0,w:0});o.n++;if(ans[i]<0)return;if(ans[i]===q.answer){ok++;o.c++}else{wr++;o.w++}});
   const sk=n-ok-wr,sc=fm(ok*MK-wr*NG),tot=fm(n*MK),pc=Math.max(0,Math.round(sc/tot*100));
   res=`<div class="q" style="text-align:center"><h2>${sc} / ${tot}</h2><p>${pc}% · ${ok} correct · ${wr} wrong · ${sk} skipped</p>${NG?`<p class="rd">Negative marking: −${fm(NG)} per wrong answer</p>`:''}${why?`<p class="rd">${why}</p>`:''}</div>`
@@ -319,7 +319,7 @@ function startTest(t){
  $('tlang').onclick=()=>{lang=1-lang;$('tlang').textContent=lang?'🌐 Original':'🌐 Translate';done?review():show()};
  show();clearInterval(tmr);tick();tmr=setInterval(tick,1000);
 }
-$('tback').onclick=()=>{clearInterval(tmr);document.removeEventListener('visibilitychange',tvh);$('testView').hidden=true;(fromHome?$('appView'):$('detailView')).hidden=false};
+$('tback').onclick=()=>{testLive=false;clearInterval(tmr);document.removeEventListener('visibilitychange',tvh);$('testView').hidden=true;(fromHome?$('appView'):$('detailView')).hidden=false};
 function chapters(ls){
  const m=new Map();ls.forEach((l,i)=>{if(l.type==='live')return;const k=l.chapter||'Other';if(!m.has(k))m.set(k,[]);m.get(k).push([l,i])});
  const row=([l,i])=>`<button class="lesson" data-i="${i}"><span>${l.type==='pdf'?'📄':'▶'}</span>${esc(l.title)}${l.isFree?'<em>Free</em>':''}</button>`;
@@ -460,6 +460,17 @@ function startData(u){stopData();page='home';
  un.push(onSnapshot(collection(db,'users',u.uid,'results'),s=>{results=s.docs.map(d=>d.data()).sort((a,b)=>b.at-a.at);draw()},()=>{}));
  un.push(onSnapshot(collection(db,'notices'),s=>{notices=s.docs.map(d=>d.data()).sort((a,b)=>b.at-a.at).slice(0,30);draw()},()=>{}))}
 
+let testLive=false,guarded=false,ignorePop=false;
+const atRoot=()=>{if(document.querySelector('.wel.sheet'))return false;if(!$('testView').hidden||!$('detailView').hidden)return false;if(!$('appView').hidden)return page==='home';return true};
+function syncGuard(){const r=atRoot();if(!r&&!guarded){history.pushState({g:1},'');guarded=true}else if(r&&guarded){guarded=false;ignorePop=true;history.back()}}
+function backOne(){
+ if(document.fullscreenElement){document.exitFullscreen();return}
+ const sh=document.querySelector('.wel.sheet');if(sh){sh.remove();return}
+ if(!$('testView').hidden){if(testLive&&!confirm('Leave the test? Your answers will not be saved.'))return;testLive=false;$('tback').onclick();return}
+ if(!$('detailView').hidden){$('back').onclick();return}
+ if(!$('appView').hidden&&page!=='home')go('home')}
+addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}guarded=false;backOne();syncGuard()});
+new MutationObserver(syncGuard).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
 onAuthStateChanged(auth,u=>{
  const show=()=>{
   const s=$('splash');if(s){s.style.opacity=0;setTimeout(()=>s.remove(),600)}
